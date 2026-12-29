@@ -61,15 +61,21 @@ $('squarePageWrap').style.display=pages>1?'block':'none';
 sel.innerHTML=Array.from({length:pages},(_,i)=>'<option value="'+(i+1)+'">ページ '+(i+1)+' / '+pages+'（出店者 '+(i*6+1)+'〜'+Math.min((i+1)*6,vs.length)+'名）</option>').join('');
 sel.value=String(Math.min(old,pages));
 }
-async function eventDateLabel(v){
+function eventDateLabel(v){
  const wd=['日','月','火','水','木','金','土'];
- const fmt=value=>{if(!value)return '';let p=value.split('-').map(Number),d=new Date(p[0],p[1]-1,p[2]);return value+'（'+wd[d.getDay()]+'）'};
- return [fmt(v.date),fmt(v.date2)].filter(Boolean).join('・');
+ const parts=value=>{if(!value)return null;const [y,m,d]=value.split('-').map(Number);const date=new Date(y,m-1,d);return {y,m,d,w:wd[date.getDay()]};};
+ const a=parts(v.date),b=parts(v.date2);
+ if(!a)return '';
+ const full=x=>x.y+'年'+x.m+'月'+x.d+'日（'+x.w+'）';
+ if(!b)return full(a);
+ if(a.y===b.y&&a.m===b.m)return full(a)+'〜'+b.d+'日（'+b.w+'）';
+ if(a.y===b.y)return full(a)+'〜'+b.m+'月'+b.d+'日（'+b.w+'）';
+ return full(a)+'〜'+full(b);
 }
-function makePortraitFlyer(format='portrait'){
+async function makePortraitFlyer(format='portrait'){
 let id=$('flyerEvent').value,v=events.find(x=>x.id===id);
 if(!v){alert('先にイベントを選択してください');return}
-let vs=(v.vendors||[]).map(id=>{let x=data.find(y=>y.id===id);if(!x)return null;let days=(v.vendorDays&&v.vendorDays[id])||(v.date2?['1','2']:['1']);return {...x,displayDays:days.map(d=>d==='1'?v.date:(v.date2||v.date)).filter(Boolean)}}).filter(Boolean);
+let vs=(v.vendors||[]).map(id=>{let x=data.find(y=>y.id===id);if(!x)return null;let days=(v.vendorDays&&v.vendorDays[id])||(v.date2?['1','2']:['1']);return {...x,displayDays:days.map(d=>d==='1'?v.date:(v.date2||v.date)).filter(Boolean),displayDayLabel:days.length>1?'両日':days.includes('2')?'2日目':'1日目'}}).filter(Boolean);
 let c=$('flyerCanvas'),ctx=c.getContext('2d'),W=1080;
 let cols=vs.length<=1?1:2,cardW=cols===1?900:465,cardH=450,gap=24,top=850;
 let rows=Math.max(1,Math.ceil(vs.length/cols)),footY=top+rows*(cardH+gap)+20,H=footY+270;
@@ -101,7 +107,7 @@ vs.forEach((x,n)=>{
  ctx.fillStyle='#4a4030';ctx.font='22px sans-serif';drawFit(ctx,x.category||'',px+cardW/2,py+258,cardW-34,28,1);
  ctx.fillStyle='#a44e20';ctx.font='bold 24px sans-serif';drawFit(ctx,x.menuPrice||x.price||'',px+cardW/2,py+290,cardW-34,29,1);
  ctx.fillStyle='#4a4030';ctx.font='20px sans-serif';drawFit(ctx,x.intro||'',px+cardW/2,py+322,cardW-38,25,4);
- if(x.displayDays&&x.displayDays.length){ctx.fillStyle='#315a43';ctx.font='bold 18px sans-serif';drawFit(ctx,'出店日：'+(x.displayDays.length>1?'両日':x.displayDays[0]),px+cardW/2,py+cardH-52,cardW-34,22,1)}
+ if(x.displayDays&&x.displayDays.length){ctx.fillStyle='#315a43';ctx.font='bold 18px sans-serif';drawFit(ctx,'出店日：'+(x.displayDayLabel||'1日目'),px+cardW/2,py+cardH-52,cardW-34,22,1)}
  if(x.instagram){ctx.fillStyle='#a43d64';ctx.font='20px sans-serif';drawFit(ctx,x.instagram,px+cardW/2,py+cardH-18,cardW-34,24,1)}
 });
 if(!vs.length){ctx.fillStyle=ink;ctx.font='28px sans-serif';ctx.fillText('出店者情報は準備中です',W/2,top+120)}
@@ -130,14 +136,23 @@ let page=Math.max(1,Number($('squarePage')?.value)||1),pages=Math.max(1,Math.cei
 ctx.fillStyle=green;ctx.font='bold 30px sans-serif';ctx.fillText(pages>1?'出店者のご紹介（'+page+' / '+pages+'）':'出店者のご紹介',W/2,470);ctx.fillStyle=gold;ctx.fillRect(95,485,890,3);
 
 let imgs=await Promise.all(pageVendors.map(x=>new Promise(resolve=>{if(!x.photo){resolve(null);return}let im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=x.photo})));
-pageVendors.forEach((x,n)=>{let col=n%2,row=Math.floor(n/2),px=75+col*(cardW+gap),py=startY+row*(cardH+10),photoH=count<=4?88:55;
+pageVendors.forEach((x,n)=>{let col=n%2,row=Math.floor(n/2),px=75+col*(cardW+gap),py=startY+row*(cardH+10),photoH=count<=4?88:42;
 ctx.fillStyle='#fffdf5';ctx.strokeStyle=gold;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(px,py,cardW,cardH,14);ctx.fill();ctx.stroke();
 let im=imgs[n];if(im){ctx.save();ctx.beginPath();ctx.roundRect(px+8,py+8,cardW-16,photoH,9);ctx.clip();let sc=Math.max((cardW-16)/im.width,photoH/im.height),iw=im.width*sc,ih=im.height*sc;ctx.drawImage(im,px+8+(cardW-16-iw)/2,py+8+(photoH-ih)/2,iw,ih);ctx.restore()}
-ctx.textAlign='center';ctx.fillStyle=deep;ctx.font=count>4?'bold 19px sans-serif':'bold 22px sans-serif';drawFit(ctx,x.name||'',px+cardW/2,py+photoH+31,cardW-28,22,1);
-ctx.fillStyle='#4a4030';ctx.font=count>4?'14px sans-serif':'16px sans-serif';drawFit(ctx,x.category||'',px+cardW/2,py+photoH+53,cardW-28,18,1);
-ctx.fillStyle='#a44e20';ctx.font='bold 18px sans-serif';drawFit(ctx,x.menuPrice||x.price||'',px+cardW/2,py+photoH+74,cardW-28,19,1);
-ctx.fillStyle='#315a43';ctx.font='bold 14px sans-serif';drawFit(ctx,'出店日：'+(x.displayDays&&x.displayDays.length>1?'両日':(x.displayDays||[])[0]||''),px+cardW/2,py+cardH-29,cardW-28,16,1);
+ctx.textAlign='center';
+if(count>4){
+ ctx.fillStyle=deep;ctx.font='bold 16px sans-serif';drawFit(ctx,x.name||'',px+cardW/2,py+64,cardW-24,18,1);
+ ctx.fillStyle='#4a4030';ctx.font='12px sans-serif';drawFit(ctx,x.category||'',px+cardW/2,py+82,cardW-24,14,1);
+ ctx.fillStyle='#a44e20';ctx.font='bold 14px sans-serif';drawFit(ctx,x.menuPrice||x.price||'',px+cardW/2,py+100,cardW-24,15,1);
+ ctx.fillStyle='#315a43';ctx.font='bold 11px sans-serif';drawFit(ctx,'出店日：'+(x.displayDayLabel||'1日目'),px+cardW/2,py+119,cardW-24,12,1);
+ ctx.fillStyle='#a43d64';ctx.font='11px sans-serif';drawFit(ctx,x.instagram||'',px+cardW/2,py+137,cardW-24,12,1);
+}else{
+ ctx.fillStyle=deep;ctx.font='bold 22px sans-serif';drawFit(ctx,x.name||'',px+cardW/2,py+photoH+31,cardW-28,22,1);
+ ctx.fillStyle='#4a4030';ctx.font='16px sans-serif';drawFit(ctx,x.category||'',px+cardW/2,py+photoH+53,cardW-28,18,1);
+ ctx.fillStyle='#a44e20';ctx.font='bold 18px sans-serif';drawFit(ctx,x.menuPrice||x.price||'',px+cardW/2,py+photoH+74,cardW-28,19,1);
+ ctx.fillStyle='#315a43';ctx.font='bold 14px sans-serif';drawFit(ctx,'出店日：'+(x.displayDayLabel||'1日目'),px+cardW/2,py+cardH-29,cardW-28,16,1);
  ctx.fillStyle='#a43d64';ctx.font='14px sans-serif';drawFit(ctx,x.instagram||'',px+cardW/2,py+cardH-10,cardW-28,16,1);
+}
 });
 
 ctx.fillStyle=green;ctx.fillRect(65,990,W-130,58);
