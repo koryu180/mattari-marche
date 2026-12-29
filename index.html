@@ -13,7 +13,7 @@
 <div class="notice">保存先はこのiPhoneのブラウザ内です。ブラウザのWebサイトデータを消去すると消える場合があります。定期的にバックアップしてください。</div></div></section>
 <section id="lst" class="hidden"><div class="panel"><div style="display:flex;justify-content:space-between"><h2>登録済み出店者</h2><span class="count" id="count">0件</span></div><div id="items"></div></div><div class="panel"><h2>データのバックアップ</h2><p class="sub">機種変更やデータ移行に備えて保存できます。</p><div class="actions"><button class="btn secondary" onclick="backup()">データを書き出す</button><label class="upload" style="margin:0"><input type="file" id="restore" accept=".json,application/json"><span>バックアップを読み込む</span></label></div></div></section>
 <section id="evt" class="hidden"><div class="panel"><h2 id="eventTitle">新しいイベントを登録</h2><p class="sub">開催情報を登録して、チラシ作成に使います。</p><form id="eventForm"><input type="hidden" id="eventId"><label>イベント名 *</label><input id="eventName" required placeholder="例：まったりマルシェ"><div class="grid"><div><label>開催日 *</label><input id="eventDate" type="date" required></div><div><label>開催時間</label><input id="eventTime" placeholder="10:00〜16:00"></div></div><label>会場名 *</label><input id="eventPlace" required placeholder="例：フルフル松崎本店"><label>会場住所</label><input id="eventAddress" placeholder="例：福岡市東区松崎2丁目15-22"><label>イベント紹介文</label><textarea id="eventDesc" placeholder="イベントの内容・見どころ"></textarea><label>主催・お問い合わせ</label><input id="eventContact" placeholder="例：主催 すまいりすと"><label>主催者Instagram</label><input id="eventInstagram" placeholder="例：@smilelist2022"><label>参加出店者</label><div id="vendorChecks" class="notice">出店者一覧から登録してください。</div><div class="actions"><button class="btn primary" type="submit" id="eventSave">イベントを登録する</button><button class="btn secondary hidden" type="button" id="eventCancel" onclick="resetEvent()">キャンセル</button></div></form></div><div class="panel"><h2>登録済みイベント</h2><div id="eventItems"></div></div></section>
-<section id="fly" class="hidden"><div class="panel"><h2>チラシを作成</h2><p class="sub">イベントを選ぶと、登録情報と出店者情報を反映します。</p><label>イベントを選択</label><select id="flyerEvent" style="width:100%;padding:12px;border:1px solid #d7e0d5;border-radius:11px;background:#fbfcfa;font:inherit"><option value="">イベントを選択してください</option></select><label>チラシのひとこと（任意）</label><input id="flyerCatch" placeholder="例：素敵な出会いとお気に入りを見つけよう"><div class="actions"><button class="btn primary" onclick="makeFlyer()" type="button">プレビューを更新</button></div><div class="notice">チラシは縦長画像で作成します。文字量や出店者数によって、保存後に見え方を確認してください。</div></div><div class="panel"><h2>チラシプレビュー</h2><canvas id="flyerCanvas" width="1080" height="1350" style="width:100%;height:auto;border-radius:12px;background:#edf2e9"></canvas><div class="actions"><button class="btn primary" type="button" onclick="downloadFlyer()">チラシ画像を保存</button></div></div></section>
+<section id="fly" class="hidden"><div class="panel"><h2>チラシを作成</h2><p class="sub">イベントを選ぶと、登録情報と出店者情報を反映します。</p><label>イベントを選択</label><select id="flyerEvent" style="width:100%;padding:12px;border:1px solid #d7e0d5;border-radius:11px;background:#fbfcfa;font:inherit"><option value="">イベントを選択してください</option></select><label>チラシのひとこと（任意）</label><input id="flyerCatch" placeholder="例：素敵な出会いとお気に入りを見つけよう"><label>チラシサイズ</label><select id="flyerFormat" style="width:100%;padding:12px;border:1px solid #d7e0d5;border-radius:11px;background:#fbfcfa;font:inherit"><option value="portrait">縦長（詳細版）</option><option value="square">Instagram正方形（告知版）</option><option value="a4">A4縦・印刷用</option></select><div class="actions"><button class="btn primary" onclick="makeFlyer()" type="button">プレビューを更新</button></div><div class="notice">縦長は詳細紹介、正方形はSNS告知、A4は印刷向けです。サイズに合わせて自動配置します。</div></div><div class="panel"><h2>チラシプレビュー</h2><canvas id="flyerCanvas" width="1080" height="1350" style="width:100%;height:auto;border-radius:12px;background:#edf2e9"></canvas><div class="actions"><button class="btn primary" type="button" onclick="downloadFlyer()">チラシ画像を保存</button></div></div></section>
 </main><footer>🌱 まったりマルシェ管理　｜　このiPhone内に保存</footer><div class="toast" id="toast"></div>
 <script>
 const $=x=>document.getElementById(x), K='mattari_market_vendors_v1', EK='mattari_market_events_v1';
@@ -48,6 +48,11 @@ async function deleteEvent(id){let v=events.find(x=>x.id===id);if(v&&confirm('�
 function renderEvents(){$('eventItems').innerHTML=events.length?events.map(v=>`<div class="vendor"><div class="vinfo"><b>${esc(v.name)}</b><small>${esc(v.date)}　${esc(v.time)}｜${esc(v.place)}</small><small>出店者 ${((v.vendors||[]).length)}組</small></div><button class="edit" onclick="editEvent('${v.id}')">編集</button><button class="edit" style="color:#a4473f" onclick="deleteEvent('${v.id}')">削除</button></div>`).join(''):'<div class="empty">まだイベントがありません。</div>'}
 function refreshEventOptions(){let old=$('flyerEvent').value;$('flyerEvent').innerHTML='<option value="">イベントを選択してください</option>'+events.map(v=>`<option value="${esc(v.id)}">${esc(v.name)}（${esc(v.date)}）</option>`).join('');if(events.some(v=>v.id===old))$('flyerEvent').value=old}
 async function makeFlyer(){
+let format=$('flyerFormat')?.value||'portrait';
+if(format==='square'){await makeSquareFlyer();return}
+await makePortraitFlyer(format);
+}
+async function makePortraitFlyer(format='portrait'){
 let id=$('flyerEvent').value,v=events.find(x=>x.id===id);
 if(!v){alert('先にイベントを選択してください');return}
 let vs=(v.vendors||[]).map(id=>data.find(x=>x.id===id)).filter(Boolean);
@@ -90,6 +95,33 @@ ctx.fillStyle='#fff5d6';ctx.textAlign='center';ctx.font='bold 29px sans-serif';c
 ctx.font='25px sans-serif';drawFit(ctx,v.contact||'ご予約・お問い合わせは各出店者まで',W/2,footY+96,W-130,30,1);if(v.instagram){ctx.fillStyle='#fff5d6';ctx.font='23px sans-serif';drawFit(ctx,v.instagram,W/2,footY+135,W-130,28,1)}
 ctx.fillStyle=gold;ctx.font='23px sans-serif';ctx.fillText('NATURAL • GREEN • MARKET',W/2,H-55);
 }
+async function makeSquareFlyer(){
+let id=$('flyerEvent').value,v=events.find(x=>x.id===id);if(!v){alert('先にイベントを選択してください');return}
+let vs=(v.vendors||[]).map(id=>data.find(x=>x.id===id)).filter(Boolean),c=$('flyerCanvas'),ctx=c.getContext('2d'),W=1080,H=1080;
+c.width=W;c.height=H;
+const green='#17472e',deep='#103820',gold='#d6a52f',ink='#2c2418';
+let bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#fffdf0');bg.addColorStop(.55,'#eef5df');bg.addColorStop(1,'#fff5d8');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+ctx.strokeStyle=gold;ctx.lineWidth=9;ctx.strokeRect(15,15,W-30,H-30);ctx.strokeStyle=green;ctx.lineWidth=3;ctx.strokeRect(32,32,W-64,H-64);
+ctx.textAlign='center';ctx.fillStyle=green;ctx.font='bold 24px sans-serif';ctx.fillText('NATURAL • GREEN • MARKET',W/2,78);
+ctx.fillStyle=deep;ctx.font='bold 66px sans-serif';drawFit(ctx,v.name||'まったりマルシェ',W/2,165,960,74,1);
+ctx.fillStyle=green;ctx.font='bold 26px sans-serif';drawFit(ctx,$('flyerCatch').value.trim()||v.desc||'素敵な出会いとお気に入りを見つけよう',W/2,215,940,32,1);
+ctx.fillStyle='#fff4ce';ctx.strokeStyle=gold;ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(65,250,950,175,22);ctx.fill();ctx.stroke();
+let dateLabel=v.date||'';if(v.date){let p=v.date.split('-').map(Number),d=new Date(p[0],p[1]-1,p[2]);dateLabel+='（'+['日','月','火','水','木','金','土'][d.getDay()]+'）'}
+ctx.fillStyle=deep;ctx.font='bold 42px sans-serif';ctx.fillText(dateLabel,W/2,310);
+ctx.fillStyle='#a44e20';ctx.font='bold 32px sans-serif';ctx.fillText(v.time||'',W/2,355);
+ctx.fillStyle=green;ctx.font='bold 25px sans-serif';drawFit(ctx,[v.place,v.address].filter(Boolean).join('　'),W/2,395,900,28,1);
+ctx.fillStyle=green;ctx.font='bold 30px sans-serif';ctx.fillText('出店者のご紹介',W/2,470);ctx.fillStyle=gold;ctx.fillRect(95,485,890,3);
+let count=Math.min(vs.length,6),cols=2,rows=Math.max(1,Math.ceil(count/cols)),cardH=count<=2?205:Math.min(145,Math.floor((525-rows*12)/rows)),startY=500,cardW=455,gap=20;
+let imgs=await Promise.all(vs.slice(0,6).map(x=>new Promise(resolve=>{if(!x.photo){resolve(null);return}let im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=x.photo})));
+vs.slice(0,6).forEach((x,n)=>{let col=n%2,row=Math.floor(n/2),px=75+col*(cardW+gap),py=startY+row*(cardH+10);
+ctx.fillStyle='#fffdf5';ctx.strokeStyle=gold;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(px,py,cardW,cardH,14);ctx.fill();ctx.stroke();
+let im=imgs[n];if(im){ctx.save();ctx.beginPath();ctx.roundRect(px+8,py+8,110,cardH-16,9);ctx.clip();let sc=Math.max(110/im.width,(cardH-16)/im.height),iw=im.width*sc,ih=im.height*sc;ctx.drawImage(im,px+8+(110-iw)/2,py+8+(cardH-16-ih)/2,iw,ih);ctx.restore()}
+let tx=px+130,tw=cardW-145;ctx.textAlign='left';ctx.fillStyle=deep;ctx.font='bold 23px sans-serif';drawFit(ctx,x.name||'',tx,py+32,tw,25,1);ctx.fillStyle='#4a4030';ctx.font='17px sans-serif';drawFit(ctx,x.category||'',tx,py+58,tw,20,1);ctx.fillStyle='#a44e20';ctx.font='bold 19px sans-serif';drawFit(ctx,x.menuPrice||x.price||'',tx,py+83,tw,21,1);ctx.fillStyle='#a43d64';ctx.font='16px sans-serif';drawFit(ctx,x.instagram||'',tx,py+cardH-16,tw,18,1);
+});
+if(vs.length>6){ctx.textAlign='center';ctx.fillStyle=ink;ctx.font='18px sans-serif';ctx.fillText('ほか '+(vs.length-6)+' 店舗',W/2,1035)}
+ctx.fillStyle=green;ctx.fillRect(65,990,W-130,58);
+ctx.fillStyle='#fff5d6';ctx.font='bold 21px sans-serif';ctx.textAlign='center';ctx.fillText((v.contact||'入場無料')+(v.instagram?'　'+v.instagram:''),W/2,1027);
+}
 function drawFit(ctx,text,x,y,maxWidth,lineHeight,maxLines){
 let chars=Array.from(String(text||'')),lines=[],line='';
 for(let ch of chars){let test=line+ch;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=ch}else line=test}
@@ -99,6 +131,6 @@ ctx.textAlign='center';lines.forEach((s,i)=>ctx.fillText(s,x,y+i*lineHeight));
 return lines.length;
 }
 function wrapText(ctx,text,x,y,maxWidth,lineHeight,left=false){let words=String(text).split(''),line='',yy=y;for(let ch of words){let test=line+ch;if(ctx.measureText(test).width>maxWidth&&line){ctx.textAlign=left?'left':'center';ctx.fillText(line,x,yy);line=ch;yy+=lineHeight}else line=test}if(line){ctx.textAlign=left?'left':'center';ctx.fillText(line,x,yy)}return yy+lineHeight}
-function downloadFlyer(){if(!$('flyerEvent').value){alert('イベントを選択してプレビューを更新してください');return}makeFlyer();let a=document.createElement('a');a.download='まったりマルシェ_チラシ.png';a.href=$('flyerCanvas').toDataURL('image/png');a.click();msg('チラシ画像を保存しました')}
+async function downloadFlyer(){if(!$('flyerEvent').value){alert('イベントを選択してプレビューを更新してください');return}await makeFlyer();let format=$('flyerFormat')?.value||'portrait',names={portrait:'縦長',square:'Instagram正方形',a4:'A4印刷用'};let a=document.createElement('a');a.download='まったりマルシェ_'+names[format]+'.png';a.href=$('flyerCanvas').toDataURL('image/png');a.click();msg('チラシ画像を保存しました')}
 
 try{data=JSON.parse(localStorage.getItem(K)||'[]');events=JSON.parse(localStorage.getItem(EK)||'[]');if(!Array.isArray(data))data=[];if(!Array.isArray(events))events=[]}catch(e){data=[];events=[]}render();renderEvents();storageInitPromise=initStorage().then(()=>{render();renderEvents();msg('保存データを読み込みました')}).catch(e=>{storageMode='local';msg('Safariの保存領域を使用しています')});</script></body></html>
