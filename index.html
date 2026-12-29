@@ -61,7 +61,12 @@ $('squarePageWrap').style.display=pages>1?'block':'none';
 sel.innerHTML=Array.from({length:pages},(_,i)=>'<option value="'+(i+1)+'">ページ '+(i+1)+' / '+pages+'（出店者 '+(i*6+1)+'〜'+Math.min((i+1)*6,vs.length)+'名）</option>').join('');
 sel.value=String(Math.min(old,pages));
 }
-async function makePortraitFlyer(format='portrait'){
+async function eventDateLabel(v){
+ const wd=['日','月','火','水','木','金','土'];
+ const fmt=value=>{if(!value)return '';let p=value.split('-').map(Number),d=new Date(p[0],p[1]-1,p[2]);return value+'（'+wd[d.getDay()]+'）'};
+ return [fmt(v.date),fmt(v.date2)].filter(Boolean).join('・');
+}
+function makePortraitFlyer(format='portrait'){
 let id=$('flyerEvent').value,v=events.find(x=>x.id===id);
 if(!v){alert('先にイベントを選択してください');return}
 let vs=(v.vendors||[]).map(id=>{let x=data.find(y=>y.id===id);if(!x)return null;let days=(v.vendorDays&&v.vendorDays[id])||(v.date2?['1','2']:['1']);return {...x,displayDays:days.map(d=>d==='1'?v.date:(v.date2||v.date)).filter(Boolean)}}).filter(Boolean);
@@ -80,7 +85,7 @@ ctx.fillStyle=deep;ctx.font='bold 78px sans-serif';drawFit(ctx,v.name||'まっ�
 ctx.fillStyle=green;ctx.font='bold 32px sans-serif';drawFit(ctx,$('flyerCatch').value.trim()||v.desc||'素敵な出会いとお気に入りを見つけよう',W/2,385,920,40,2);
 ctx.fillStyle='#fff4ce';ctx.strokeStyle=gold;ctx.lineWidth=4;ctx.beginPath();ctx.roundRect(75,455,930,295,28);ctx.fill();ctx.stroke();
 ctx.fillStyle=green;ctx.font='bold 34px sans-serif';ctx.fillText('開催日',W/2,510);
-let dateLabel=v.date||'';if(v.date){let parts=v.date.split('-').map(Number),dt=new Date(parts[0],parts[1]-1,parts[2]),wd=['日','月','火','水','木','金','土'][dt.getDay()];dateLabel=v.date+'（'+wd+'）'}ctx.fillStyle=deep;ctx.font='bold 56px sans-serif';ctx.fillText(dateLabel,W/2,580);
+let dateLabel=eventDateLabel(v);ctx.fillStyle=deep;ctx.font='bold 48px sans-serif';drawFit(ctx,dateLabel,W/2,580,850,56,1);
 ctx.fillStyle='#a44e20';ctx.font='bold 37px sans-serif';ctx.fillText(v.time||'',W/2,635);
 ctx.fillStyle=green;ctx.font='bold 30px sans-serif';drawFit(ctx,v.place||'',W/2,680,850,36,1);if(v.address){ctx.fillStyle='#4a4030';ctx.font='24px sans-serif';drawFit(ctx,v.address,W/2,718,850,29,1)}
 ctx.fillStyle=green;ctx.font='bold 42px sans-serif';ctx.fillText('出店者のご紹介',W/2,810);
@@ -117,8 +122,8 @@ ctx.textAlign='center';ctx.fillStyle=green;ctx.font='bold 24px sans-serif';ctx.f
 ctx.fillStyle=deep;ctx.font='bold 66px sans-serif';drawFit(ctx,v.name||'まったりマルシェ',W/2,165,960,74,1);
 ctx.fillStyle=green;ctx.font='bold 26px sans-serif';drawFit(ctx,$('flyerCatch').value.trim()||v.desc||'素敵な出会いとお気に入りを見つけよう',W/2,215,940,32,1);
 ctx.fillStyle='#fff4ce';ctx.strokeStyle=gold;ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(65,250,950,175,22);ctx.fill();ctx.stroke();
-let dateLabel=v.date||'';if(v.date){let p=v.date.split('-').map(Number),d=new Date(p[0],p[1]-1,p[2]);dateLabel+='（'+['日','月','火','水','木','金','土'][d.getDay()]+'）'}if(v.date2){let p=v.date2.split('-').map(Number),d=new Date(p[0],p[1]-1,p[2]);dateLabel+=' 〜 '+v.date2+'（'+['日','月','火','水','木','金','土'][d.getDay()]+'）'}if(v.date2){let p2=v.date2.split('-').map(Number),d2=new Date(p2[0],p2[1]-1,p2[2]);dateLabel+=' 〜 '+v.date2+'（'+['日','月','火','水','木','金','土'][d2.getDay()]+'）'}
-ctx.fillStyle=deep;ctx.font='bold 42px sans-serif';ctx.fillText(dateLabel,W/2,310);
+let dateLabel=eventDateLabel(v);
+ctx.fillStyle=deep;ctx.font='bold 38px sans-serif';drawFit(ctx,dateLabel,W/2,310,900,44,1);
 ctx.fillStyle='#a44e20';ctx.font='bold 32px sans-serif';ctx.fillText(v.time||'',W/2,355);
 ctx.fillStyle=green;ctx.font='bold 25px sans-serif';drawFit(ctx,[v.place,v.address].filter(Boolean).join('　'),W/2,395,900,28,1);
 let page=Math.max(1,Number($('squarePage')?.value)||1),pages=Math.max(1,Math.ceil(vs.length/6)),pageVendors=vs.slice((page-1)*6,page*6),count=pageVendors.length,cols=2,rows=Math.max(1,Math.ceil(count/cols)),cardH=count<=4?205:145,startY=500,cardW=455,gap=20;
