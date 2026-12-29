@@ -40,7 +40,45 @@ function editEvent(id){let v=events.find(x=>x.id===id);if(!v)return;$('eventId')
 function deleteEvent(id){let v=events.find(x=>x.id===id);if(v&&confirm('「'+v.name+'」を削除しますか？')){events=events.filter(x=>x.id!==id);persistEvents();renderEvents();refreshEventOptions();msg('イベントを削除しました')}}
 function renderEvents(){$('eventItems').innerHTML=events.length?events.map(v=>`<div class="vendor"><div class="vinfo"><b>${esc(v.name)}</b><small>${esc(v.date)}　${esc(v.time)}｜${esc(v.place)}</small><small>出店者 ${((v.vendors||[]).length)}組</small></div><button class="edit" onclick="editEvent('${v.id}')">編集</button><button class="edit" style="color:#a4473f" onclick="deleteEvent('${v.id}')">削除</button></div>`).join(''):'<div class="empty">まだイベントがありません。</div>'}
 function refreshEventOptions(){let old=$('flyerEvent').value;$('flyerEvent').innerHTML='<option value="">イベントを選択してください</option>'+events.map(v=>`<option value="${esc(v.id)}">${esc(v.name)}（${esc(v.date)}）</option>`).join('');if(events.some(v=>v.id===old))$('flyerEvent').value=old}
-function makeFlyer(){let id=$('flyerEvent').value,v=events.find(x=>x.id===id);if(!v){alert('先にイベントを選択してください');return}let c=$('flyerCanvas'),ctx=c.getContext('2d'),W=c.width,H=c.height;ctx.fillStyle='#f5f7ef';ctx.fillRect(0,0,W,H);ctx.strokeStyle='#6c8b6b';ctx.lineWidth=10;ctx.strokeRect(28,28,W-56,H-56);ctx.fillStyle='#315a43';ctx.textAlign='center';ctx.font='bold 42px sans-serif';ctx.fillText('🌿  NATURAL MARKET  🌿',W/2,110);ctx.font='bold 78px sans-serif';wrapText(ctx,v.name,W/2,260,900,100);ctx.font='bold 42px sans-serif';ctx.fillStyle='#a36f43';ctx.fillText(v.date+(v.time?'　'+v.time:''),W/2,440);ctx.fillStyle='#315a43';ctx.font='bold 38px sans-serif';ctx.fillText(v.place,W/2,510);let y=590;if(v.desc){ctx.font='30px sans-serif';y=wrapText(ctx,v.desc,W/2,y,850,46)+35}let catchText=$('flyerCatch').value.trim();if(catchText){ctx.font='bold 34px sans-serif';ctx.fillStyle='#a36f43';y=wrapText(ctx,catchText,W/2,y,850,48)+25}ctx.strokeStyle='#b6c7ae';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(110,y);ctx.lineTo(970,y);ctx.stroke();y+=65;ctx.fillStyle='#315a43';ctx.font='bold 38px sans-serif';ctx.fillText('出店者',W/2,y);y+=55;let vs=(v.vendors||[]).map(id=>data.find(x=>x.id===id)).filter(Boolean);ctx.textAlign='left';ctx.fillStyle='#26352b';ctx.font='30px sans-serif';vs.forEach((x,i)=>{let label='・'+x.name+(x.category?'｜'+x.category:'');let lines=wrapText(ctx,label,130,y,820,42,true);y=lines+10;if(x.price){ctx.font='24px sans-serif';ctx.fillStyle='#718075';y=wrapText(ctx,x.price,165,y,780,34,true)+8;ctx.font='30px sans-serif';ctx.fillStyle='#26352b'}});if(!vs.length){ctx.textAlign='center';ctx.fillText('出店者情報は準備中',W/2,y)}ctx.textAlign='center';ctx.fillStyle='#315a43';ctx.font='28px sans-serif';ctx.fillText(v.contact||'皆さまのお越しをお待ちしております',W/2,H-105);}
+async function makeFlyer(){
+let id=$('flyerEvent').value,v=events.find(x=>x.id===id);
+if(!v){alert('先にイベントを選択してください');return}
+let vs=(v.vendors||[]).map(id=>data.find(x=>x.id===id)).filter(Boolean);
+let c=$('flyerCanvas'),ctx=c.getContext('2d'),W=c.width;
+let H=Math.max(1350,930+vs.length*205);
+c.height=H;
+ctx.fillStyle='#f5f7ef';ctx.fillRect(0,0,W,H);
+ctx.strokeStyle='#6c8b6b';ctx.lineWidth=10;ctx.strokeRect(28,28,W-56,H-56);
+ctx.fillStyle='#315a43';ctx.textAlign='center';
+ctx.font='bold 40px sans-serif';ctx.fillText('🌿  NATURAL MARKET  🌿',W/2,105);
+ctx.font='bold 76px sans-serif';wrapText(ctx,v.name,W/2,225,900,92);
+ctx.font='bold 40px sans-serif';ctx.fillStyle='#a36f43';ctx.fillText(v.date+(v.time?'　'+v.time:''),W/2,390);
+ctx.fillStyle='#315a43';ctx.font='bold 36px sans-serif';wrapText(ctx,v.place,W/2,455,900,46);
+let y=530;
+if(v.desc){ctx.font='29px sans-serif';ctx.fillStyle='#26352b';y=wrapText(ctx,v.desc,W/2,y,850,42)+22}
+let catchText=$('flyerCatch').value.trim();
+if(catchText){ctx.font='bold 32px sans-serif';ctx.fillStyle='#a36f43';y=wrapText(ctx,catchText,W/2,y,850,44)+22}
+ctx.strokeStyle='#b6c7ae';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(100,y);ctx.lineTo(980,y);ctx.stroke();
+y+=58;ctx.fillStyle='#315a43';ctx.font='bold 38px sans-serif';ctx.textAlign='center';ctx.fillText('出店者のご紹介',W/2,y);y+=28;
+const loaded=await Promise.all(vs.map(x=>new Promise(resolve=>{
+ if(!x.photo){resolve(null);return}
+ let im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=x.photo;
+})));
+vs.forEach((x,i)=>{
+ let top=y,cardH=185;
+ ctx.fillStyle='#ffffff';ctx.strokeStyle='#dce5da';ctx.lineWidth=2;
+ ctx.beginPath();ctx.roundRect(75,top,930,cardH,22);ctx.fill();ctx.stroke();
+ let im=loaded[i],px=100,py=top+22,sz=140;
+ if(im){ctx.save();ctx.beginPath();ctx.roundRect(px,py,sz,sz,16);ctx.clip();let scale=Math.max(sz/im.width,sz/im.height),iw=im.width*scale,ih=im.height*scale;ctx.drawImage(im,px+(sz-iw)/2,py+(sz-ih)/2,iw,ih);ctx.restore()}
+ else{ctx.fillStyle='#e7efe5';ctx.beginPath();ctx.roundRect(px,py,sz,sz,16);ctx.fill();ctx.fillStyle='#718075';ctx.font='22px sans-serif';ctx.textAlign='center';ctx.fillText('写真',px+sz/2,py+78)}
+ let tx=270,ty=top+55;ctx.textAlign='left';ctx.fillStyle='#315a43';ctx.font='bold 34px sans-serif';ctx.fillText(x.name,tx,ty);
+ ctx.fillStyle='#26352b';ctx.font='25px sans-serif';let detail=[x.category,x.price].filter(Boolean).join('　｜　');if(detail)ty=wrapText(ctx,detail,tx,ty+43,680,34,true);
+ if(x.intro){ctx.fillStyle='#718075';ctx.font='22px sans-serif';wrapText(ctx,x.intro,tx,ty+8,680,30,true)}
+ y+=cardH+14;
+});
+if(!vs.length){ctx.textAlign='center';ctx.fillStyle='#718075';ctx.font='28px sans-serif';ctx.fillText('出店者情報は準備中です',W/2,y+30)}
+ctx.textAlign='center';ctx.fillStyle='#315a43';ctx.font='28px sans-serif';ctx.fillText(v.contact||'皆さまのお越しをお待ちしております',W/2,H-65);
+}
 function wrapText(ctx,text,x,y,maxWidth,lineHeight,left=false){let words=String(text).split(''),line='',yy=y;for(let ch of words){let test=line+ch;if(ctx.measureText(test).width>maxWidth&&line){ctx.textAlign=left?'left':'center';ctx.fillText(line,x,yy);line=ch;yy+=lineHeight}else line=test}if(line){ctx.textAlign=left?'left':'center';ctx.fillText(line,x,yy)}return yy+lineHeight}
 function downloadFlyer(){if(!$('flyerEvent').value){alert('イベントを選択してプレビューを更新してください');return}makeFlyer();let a=document.createElement('a');a.download='まったりマルシェ_チラシ.png';a.href=$('flyerCanvas').toDataURL('image/png');a.click();msg('チラシ画像を保存しました')}
 
