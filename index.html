@@ -225,6 +225,28 @@ ctx.textAlign='center';lines.forEach((s,i)=>ctx.fillText(s,x,y+i*lineHeight));
 return lines.length;
 }
 function wrapText(ctx,text,x,y,maxWidth,lineHeight,left=false){let words=String(text).split(''),line='',yy=y;for(let ch of words){let test=line+ch;if(ctx.measureText(test).width>maxWidth&&line){ctx.textAlign=left?'left':'center';ctx.fillText(line,x,yy);line=ch;yy+=lineHeight}else line=test}if(line){ctx.textAlign=left?'left':'center';ctx.fillText(line,x,yy)}return yy+lineHeight}
-async function downloadFlyer(){if(!$('flyerEvent').value){alert('イベントを選択してプレビューを更新してください');return}await makeFlyer();let format=$('flyerFormat')?.value||'portrait',names={portrait:'縦長',square:'Instagram正方形',a4:'A4印刷用'},page=format==='square'&&Number($('squarePage')?.value)>1?'_ページ'+$('squarePage').value:'';let a=document.createElement('a');a.download='まったりマルシェ_'+names[format]+page+'.png';a.href=$('flyerCanvas').toDataURL('image/png');a.click();msg('チラシ画像を保存しました')}
+async function downloadFlyer(){
+ if(!$('flyerEvent').value){alert('イベントを選択してください');return}
+ try{
+  await makeFlyer();
+  const format=$('flyerFormat')?.value||'portrait',names={portrait:'縦長',square:'Instagram正方形',a4:'A4印刷用'},page=format==='square'&&Number($('squarePage')?.value)>1?'_ページ'+$('squarePage').value:'';
+  const filename='まったりマルシェ_'+names[format]+page+'.png';
+  const blob=await new Promise((resolve,reject)=>$('flyerCanvas').toBlob(b=>b?resolve(b):reject(new Error('画像を作成できませんでした')),'image/png'));
+  const file=new File([blob],filename,{type:'image/png'});
+  if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:filename});
+   msg('共有画面から「画像を保存」を選んでください');
+   return;
+  }
+  const url=URL.createObjectURL(blob);
+  const win=window.open(url,'_blank');
+  if(!win){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.click()}
+  msg('画像を開きました。長押しして写真に保存してください');
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+ }catch(err){
+  if(err&&err.name==='AbortError')return;
+  alert('画像を保存できませんでした。もう一度お試しください。');
+ }
+}
 
 try{data=JSON.parse(localStorage.getItem(K)||'[]');events=JSON.parse(localStorage.getItem(EK)||'[]');if(!Array.isArray(data))data=[];if(!Array.isArray(events))events=[]}catch(e){data=[];events=[]}render();renderEvents();storageInitPromise=initStorage().then(()=>{render();renderEvents();msg('保存データを読み込みました')}).catch(e=>{storageMode='local';msg('Safariの保存領域を使用しています')});</script></body></html>
