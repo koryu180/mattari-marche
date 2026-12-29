@@ -52,46 +52,51 @@ let id=$('flyerEvent').value,v=events.find(x=>x.id===id);
 if(!v){alert('先にイベントを選択してください');return}
 let vs=(v.vendors||[]).map(id=>data.find(x=>x.id===id)).filter(Boolean);
 let c=$('flyerCanvas'),ctx=c.getContext('2d'),W=1080;
-let cols=vs.length===1?1:(vs.length===3?3:2);
-let cardW=cols===1?900:(W-150-(cols-1)*20)/cols;
-let cardH=cols===1?390:(cols===3?390:370);
-let gap=22,top=825,rows=Math.max(1,Math.ceil(vs.length/cols));
-let footY=top+rows*(cardH+gap)+20,H=footY+235;
+let cols=vs.length<=1?1:2,cardW=cols===1?900:465,cardH=430,gap=24,top=825;
+let rows=Math.max(1,Math.ceil(vs.length/cols)),footY=top+rows*(cardH+gap)+20,H=footY+235;
 c.width=W;c.height=H;
-const green='#17472e',deep='#103820',gold='#d6a52f',cream='#fff9e8',ink='#2c2418';
+const green='#17472e',deep='#103820',gold='#d6a52f',ink='#2c2418';
 let bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#fffdf0');bg.addColorStop(.52,'#eef5df');bg.addColorStop(1,'#fff5d8');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
 ctx.strokeStyle=gold;ctx.lineWidth=10;ctx.strokeRect(16,16,W-32,H-32);ctx.strokeStyle=green;ctx.lineWidth=3;ctx.strokeRect(34,34,W-68,H-68);
 function leaf(x,y,r,s){ctx.save();ctx.translate(x,y);ctx.rotate(r);ctx.fillStyle='#6e9c3c';ctx.beginPath();ctx.ellipse(0,0,40*s,17*s,0,0,Math.PI*2);ctx.fill();ctx.restore()}
-for(let i=0;i<9;i++){leaf(42+i*31,72+(i%2)*22,-.6,.8);leaf(W-42-i*31,72+(i%2)*22,.6,.8)}
+for(let n=0;n<9;n++){leaf(42+n*31,72+(n%2)*22,-.6,.8);leaf(W-42-n*31,72+(n%2)*22,.6,.8)}
 ctx.textAlign='center';ctx.fillStyle=green;ctx.font='bold 30px sans-serif';ctx.fillText('パン屋さんで　占い・癒し・体験',W/2,135);
 ctx.fillStyle=gold;ctx.font='38px serif';ctx.fillText('✧　❧　✧',W/2,190);
-ctx.fillStyle=deep;ctx.font='bold 88px sans-serif';wrapText(ctx,v.name||'まったりマルシェ',W/2,300,940,96);
-ctx.fillStyle=green;ctx.font='bold 34px sans-serif';wrapText(ctx,$('flyerCatch').value.trim()||v.desc||'素敵な出会いとお気に入りを見つけよう',W/2,390,920,43);
-ctx.fillStyle='#fff4ce';ctx.strokeStyle=gold;ctx.lineWidth=4;ctx.beginPath();ctx.roundRect(75,465,930,285,28);ctx.fill();ctx.stroke();
-ctx.fillStyle=green;ctx.font='bold 34px sans-serif';ctx.fillText('開催日',W/2,520);
-ctx.fillStyle=deep;ctx.font='bold 62px sans-serif';ctx.fillText(v.date||'',W/2,590);
-ctx.fillStyle='#a44e20';ctx.font='bold 38px sans-serif';ctx.fillText(v.time||'',W/2,645);
-ctx.fillStyle=green;ctx.font='bold 31px sans-serif';wrapText(ctx,v.place||'',W/2,700,850,38);
+ctx.fillStyle=deep;ctx.font='bold 78px sans-serif';drawFit(ctx,v.name||'まったりマルシェ',W/2,300,940,88,1);
+ctx.fillStyle=green;ctx.font='bold 32px sans-serif';drawFit(ctx,$('flyerCatch').value.trim()||v.desc||'素敵な出会いとお気に入りを見つけよう',W/2,385,920,40,2);
+ctx.fillStyle='#fff4ce';ctx.strokeStyle=gold;ctx.lineWidth=4;ctx.beginPath();ctx.roundRect(75,455,930,295,28);ctx.fill();ctx.stroke();
+ctx.fillStyle=green;ctx.font='bold 34px sans-serif';ctx.fillText('開催日',W/2,510);
+ctx.fillStyle=deep;ctx.font='bold 60px sans-serif';ctx.fillText(v.date||'',W/2,580);
+ctx.fillStyle='#a44e20';ctx.font='bold 37px sans-serif';ctx.fillText(v.time||'',W/2,635);
+ctx.fillStyle=green;ctx.font='bold 30px sans-serif';drawFit(ctx,v.place||'',W/2,690,850,36,2);
 ctx.fillStyle=green;ctx.font='bold 42px sans-serif';ctx.fillText('出店者のご紹介',W/2,795);
 ctx.fillStyle=gold;ctx.fillRect(100,810,880,4);
 const loaded=await Promise.all(vs.map(x=>new Promise(resolve=>{if(!x.photo){resolve(null);return}let im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=x.photo})));
-vs.forEach((x,i)=>{
- let col=i%cols,row=Math.floor(i/cols),px=(W-(cardW*cols+20*(cols-1)))/2+col*(cardW+20),py=top+row*(cardH+gap);
+vs.forEach((x,n)=>{
+ let col=n%cols,row=Math.floor(n/cols),px=(W-(cardW*cols+20*(cols-1)))/2+col*(cardW+20),py=top+row*(cardH+gap);
  ctx.fillStyle='#fffdf5';ctx.strokeStyle=gold;ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(px,py,cardW,cardH,22);ctx.fill();ctx.stroke();
- let im=loaded[i],ix=px+16,iy=py+16,iw=cardW-32,ih=cols===1?220:(cols===3?175:190);
+ let im=loaded[n],ix=px+16,iy=py+15,iw=cardW-32,ih=170;
  if(im){ctx.save();ctx.beginPath();ctx.roundRect(ix,iy,iw,ih,14);ctx.clip();let sc=Math.max(iw/im.width,ih/im.height),dw=im.width*sc,dh=im.height*sc;ctx.drawImage(im,ix+(iw-dw)/2,iy+(ih-dh)/2,dw,dh);ctx.restore()}
  else{ctx.fillStyle='#e7efd9';ctx.beginPath();ctx.roundRect(ix,iy,iw,ih,14);ctx.fill();ctx.fillStyle='#75836d';ctx.font='24px sans-serif';ctx.fillText('プロフィール写真',px+cardW/2,iy+95)}
- ctx.textAlign='center';ctx.fillStyle=deep;ctx.font='bold '+(cols===3?'27':'32')+'px sans-serif';wrapText(ctx,x.name||'',px+cardW/2,py+ih+53,cardW-30,34);
- ctx.fillStyle='#4a4030';ctx.font=cols===3?'21px sans-serif':'24px sans-serif';
- let detail=[x.category,x.menuPrice||x.price].filter(Boolean).join('　｜　');if(detail)wrapText(ctx,detail,px+cardW/2,py+ih+98,cardW-28,29);
- if(x.intro) {ctx.font=cols===3?'18px sans-serif':'20px sans-serif';wrapText(ctx,x.intro,px+cardW/2,py+ih+135,cardW-34,25)}
- if(x.instagram){ctx.fillStyle='#a43d64';ctx.font=cols===3?'18px sans-serif':'21px sans-serif';ctx.fillText(x.instagram,px+cardW/2,py+cardH-18)}
+ ctx.textAlign='center';ctx.fillStyle=deep;ctx.font='bold 30px sans-serif';drawFit(ctx,x.name||'',px+cardW/2,py+220,cardW-34,35,1);
+ ctx.fillStyle='#4a4030';ctx.font='22px sans-serif';drawFit(ctx,x.category||'',px+cardW/2,py+258,cardW-34,28,1);
+ ctx.fillStyle='#a44e20';ctx.font='bold 24px sans-serif';drawFit(ctx,x.menuPrice||x.price||'',px+cardW/2,py+290,cardW-34,29,1);
+ ctx.fillStyle='#4a4030';ctx.font='19px sans-serif';drawFit(ctx,x.intro||'',px+cardW/2,py+322,cardW-38,24,3);
+ if(x.instagram){ctx.fillStyle='#a43d64';ctx.font='20px sans-serif';drawFit(ctx,x.instagram,px+cardW/2,py+cardH-18,cardW-34,24,1)}
 });
 if(!vs.length){ctx.fillStyle=ink;ctx.font='28px sans-serif';ctx.fillText('出店者情報は準備中です',W/2,top+120)}
 ctx.fillStyle=green;ctx.fillRect(48,footY,W-96,155);
 ctx.fillStyle='#fff5d6';ctx.textAlign='center';ctx.font='bold 29px sans-serif';ctx.fillText('入場無料　※各出店の料金は別途',W/2,footY+52);
-ctx.font='25px sans-serif';ctx.fillText(v.contact||'ご予約・お問い合わせは各出店者まで',W/2,footY+100);
+ctx.font='25px sans-serif';drawFit(ctx,v.contact||'ご予約・お問い合わせは各出店者まで',W/2,footY+100,W-130,30,1);
 ctx.fillStyle=gold;ctx.font='23px sans-serif';ctx.fillText('NATURAL • GREEN • MARKET',W/2,H-55);
+}
+function drawFit(ctx,text,x,y,maxWidth,lineHeight,maxLines){
+let chars=Array.from(String(text||'')),lines=[],line='';
+for(let ch of chars){let test=line+ch;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=ch}else line=test}
+if(line)lines.push(line);
+if(lines.length>maxLines){lines=lines.slice(0,maxLines);let last=Array.from(lines[maxLines-1]);while(last.length&&ctx.measureText(last.join('')+'…').width>maxWidth)last.pop();lines[maxLines-1]=last.join('')+'…'}
+ctx.textAlign='center';lines.forEach((s,i)=>ctx.fillText(s,x,y+i*lineHeight));
+return lines.length;
 }
 function wrapText(ctx,text,x,y,maxWidth,lineHeight,left=false){let words=String(text).split(''),line='',yy=y;for(let ch of words){let test=line+ch;if(ctx.measureText(test).width>maxWidth&&line){ctx.textAlign=left?'left':'center';ctx.fillText(line,x,yy);line=ch;yy+=lineHeight}else line=test}if(line){ctx.textAlign=left?'left':'center';ctx.fillText(line,x,yy)}return yy+lineHeight}
 function downloadFlyer(){if(!$('flyerEvent').value){alert('イベントを選択してプレビューを更新してください');return}makeFlyer();let a=document.createElement('a');a.download='まったりマルシェ_チラシ.png';a.href=$('flyerCanvas').toDataURL('image/png');a.click();msg('チラシ画像を保存しました')}
