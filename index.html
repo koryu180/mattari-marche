@@ -72,6 +72,34 @@ function eventDateLabel(v){
  if(a.y===b.y)return full(a)+'〜'+b.m+'月'+b.d+'日（'+b.w+'）';
  return full(a)+'〜'+full(b);
 }
+
+function paintMarketBackdrop(ctx,W,H,mode){
+ const gold='#d8a62e',green='#315f3d',deep='#234b32';
+ let bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#fffdf1');bg.addColorStop(.48,'#f1f6df');bg.addColorStop(1,'#fff2d7');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle=gold;ctx.lineWidth=11;ctx.strokeRect(15,15,W-30,H-30);ctx.strokeStyle=green;ctx.lineWidth=3;ctx.strokeRect(34,34,W-68,H-68);
+ const heroH=mode==='square'?250:430;
+ let sky=ctx.createLinearGradient(0,45,0,heroH);sky.addColorStop(0,'#9fd8f3');sky.addColorStop(.62,'#e2f3d8');sky.addColorStop(1,'#fff8df');ctx.fillStyle=sky;ctx.fillRect(38,40,W-76,heroH-40);
+ ctx.fillStyle='rgba(255,255,255,.72)';
+ [[130,100,45],[190,92,34],[860,92,48],[925,105,35]].forEach(([x,y,r])=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.arc(x+r*.8,y+8,r*.72,0,Math.PI*2);ctx.fill()});
+ ctx.fillStyle='#6f9d45';for(let i=0;i<7;i++){ctx.beginPath();ctx.ellipse(48+i*24,heroH-35-(i%2)*13,31,13,-.55,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(W-48-i*24,heroH-35-(i%2)*13,31,13,.55,0,Math.PI*2);ctx.fill()}
+ const y=mode==='square'?115:145, bx=76, bw=mode==='square'?405:470, bh=mode==='square'?105:230;
+ ctx.fillStyle='#f8f0dc';ctx.strokeStyle='#a67b3d';ctx.lineWidth=5;ctx.fillRect(bx,y,bw,bh);ctx.strokeRect(bx,y,bw,bh);
+ ctx.fillStyle='#d6b77a';ctx.fillRect(bx-18,y-20,bw+36,28);
+ ctx.fillStyle='#fff7e8';ctx.fillRect(bx+20,y+32,bw-40,bh-42);
+ const awnY=y+25, awnH=mode==='square'?24:42, seg=(bw-28)/8;
+ for(let i=0;i<8;i++){ctx.fillStyle=i%2?'#fff6df':'#c94e50';ctx.fillRect(bx+14+i*seg,awnY,seg,awnH);ctx.beginPath();ctx.arc(bx+14+(i+.5)*seg,awnY+awnH,seg*.48,0,Math.PI);ctx.fill()}
+ ctx.fillStyle='#8cc2c6';ctx.fillRect(bx+34,y+awnH+42,bw*.39,bh-awnH-55);ctx.fillStyle='#e2b86d';ctx.fillRect(bx+bw*.52,y+awnH+42,bw*.36,bh-awnH-55);
+ ctx.strokeStyle='#fff8e7';ctx.lineWidth=8;ctx.strokeRect(bx+34,y+awnH+42,bw*.39,bh-awnH-55);ctx.strokeRect(bx+bw*.52,y+awnH+42,bw*.36,bh-awnH-55);
+ ctx.fillStyle='#fff9e9';ctx.strokeStyle=gold;ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(bx+bw*.26,y-10,bw*.48,mode==='square'?34:48,10);ctx.fill();ctx.stroke();
+ ctx.fillStyle=deep;ctx.textAlign='center';ctx.font='bold '+(mode==='square'?19:27)+'px sans-serif';ctx.fillText('BAKERY',bx+bw*.5,y+(mode==='square'?14:22));
+ const basketX=mode==='square'?815:825,basketY=mode==='square'?180:285,basketW=mode==='square'?190:215,basketH=mode==='square'?55:78;
+ for(let i=0;i<5;i++){ctx.fillStyle=['#e4a84e','#f0c16c','#d58c3f'][i%3];ctx.beginPath();ctx.ellipse(basketX+30+i*34,basketY-18-(i%2)*16,31,22,-.25,0,Math.PI*2);ctx.fill()}
+ ctx.fillStyle='#c28a48';ctx.strokeStyle='#895527';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(basketX,basketY);ctx.quadraticCurveTo(basketX+basketW/2,basketY+basketH+25,basketX+basketW,basketY);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.strokeStyle='#f1cf91';ctx.lineWidth=5;for(let i=1;i<6;i++){ctx.beginPath();ctx.moveTo(basketX+i*basketW/6,basketY+3);ctx.lineTo(basketX+20+i*(basketW-40)/6,basketY+basketH*.65);ctx.stroke()}
+ ctx.fillStyle='rgba(255,253,239,.82)';let ribbonY=mode==='square'?128:260,ribbonH=mode==='square'?76:112;ctx.fillRect(42,ribbonY,W-84,ribbonH);
+ ctx.strokeStyle='rgba(216,166,46,.75)';ctx.lineWidth=3;ctx.strokeRect(52,ribbonY+8,W-104,ribbonH-16);
+}
+
 async function makePortraitFlyer(format='portrait'){
 let id=$('flyerEvent').value,v=events.find(x=>x.id===id);
 if(!v){alert('先にイベントを選択してください');return}
@@ -81,13 +109,10 @@ let cols=vs.length<=1?1:2,cardW=cols===1?900:465,cardH=450,gap=24,top=850;
 let rows=Math.max(1,Math.ceil(vs.length/cols)),footY=top+rows*(cardH+gap)+20,H=footY+270;
 c.width=W;c.height=H;
 const green='#17472e',deep='#103820',gold='#d6a52f',ink='#2c2418';
-let bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#fffdf0');bg.addColorStop(.52,'#eef5df');bg.addColorStop(1,'#fff5d8');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
-ctx.strokeStyle=gold;ctx.lineWidth=10;ctx.strokeRect(16,16,W-32,H-32);ctx.strokeStyle=green;ctx.lineWidth=3;ctx.strokeRect(34,34,W-68,H-68);
-function leaf(x,y,r,s){ctx.save();ctx.translate(x,y);ctx.rotate(r);ctx.fillStyle='#6e9c3c';ctx.beginPath();ctx.ellipse(0,0,40*s,17*s,0,0,Math.PI*2);ctx.fill();ctx.restore()}
-for(let n=0;n<9;n++){leaf(42+n*31,72+(n%2)*22,-.6,.8);leaf(W-42-n*31,72+(n%2)*22,.6,.8)}
+paintMarketBackdrop(ctx,W,H,'portrait');
 ctx.textAlign='center';ctx.fillStyle=green;ctx.font='bold 30px sans-serif';ctx.fillText('パン屋さんで　占い・癒し・体験',W/2,135);
 ctx.fillStyle=gold;ctx.font='38px serif';ctx.fillText('✧　❧　✧',W/2,190);
-ctx.fillStyle=deep;ctx.font='bold 78px sans-serif';drawFit(ctx,v.name||'まったりマルシェ',W/2,300,940,88,1);
+ctx.save();ctx.shadowColor='rgba(255,255,255,.9)';ctx.shadowBlur=7;ctx.fillStyle='#c72f61';ctx.font='bold 78px sans-serif';drawFit(ctx,v.name||'まったりマルシェ',W/2,300,940,88,1);ctx.restore();
 ctx.fillStyle=green;ctx.font='bold 32px sans-serif';drawFit(ctx,$('flyerCatch').value.trim()||v.desc||'素敵な出会いとお気に入りを見つけよう',W/2,385,920,40,2);
 ctx.fillStyle='#fff4ce';ctx.strokeStyle=gold;ctx.lineWidth=4;ctx.beginPath();ctx.roundRect(75,455,930,295,28);ctx.fill();ctx.stroke();
 ctx.fillStyle=green;ctx.font='bold 34px sans-serif';ctx.fillText('開催日',W/2,510);
@@ -119,13 +144,12 @@ if(format==='a4'){let source=document.createElement('canvas');source.width=c.wid
 }
 async function makeSquareFlyer(){
 let id=$('flyerEvent').value,v=events.find(x=>x.id===id);if(!v){alert('先にイベントを選択してください');return}
-let vs=(v.vendors||[]).map(id=>{let x=data.find(y=>y.id===id);if(!x)return null;let days=(v.vendorDays&&v.vendorDays[id])||(v.date2?['1','2']:['1']);return {...x,displayDays:days.map(d=>d==='1'?v.date:(v.date2||v.date)).filter(Boolean)}}).filter(Boolean),c=$('flyerCanvas'),ctx=c.getContext('2d'),W=1080,H=1080;
+let vs=(v.vendors||[]).map(id=>{let x=data.find(y=>y.id===id);if(!x)return null;let days=(v.vendorDays&&v.vendorDays[id])||(v.date2?['1','2']:['1']);return {...x,displayDays:days.map(d=>d==='1'?v.date:(v.date2||v.date)).filter(Boolean),displayDayLabel:days.length>1?'両日':days.includes('2')?'2日目':'1日目'}}).filter(Boolean),c=$('flyerCanvas'),ctx=c.getContext('2d'),W=1080,H=1080;
 c.width=W;c.height=H;
 const green='#17472e',deep='#103820',gold='#d6a52f',ink='#2c2418';
-let bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#fffdf0');bg.addColorStop(.55,'#eef5df');bg.addColorStop(1,'#fff5d8');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
-ctx.strokeStyle=gold;ctx.lineWidth=9;ctx.strokeRect(15,15,W-30,H-30);ctx.strokeStyle=green;ctx.lineWidth=3;ctx.strokeRect(32,32,W-64,H-64);
+paintMarketBackdrop(ctx,W,H,'square');
 ctx.textAlign='center';ctx.fillStyle=green;ctx.font='bold 24px sans-serif';ctx.fillText('NATURAL • GREEN • MARKET',W/2,78);
-ctx.fillStyle=deep;ctx.font='bold 66px sans-serif';drawFit(ctx,v.name||'まったりマルシェ',W/2,165,960,74,1);
+ctx.save();ctx.shadowColor='rgba(255,255,255,.9)';ctx.shadowBlur=6;ctx.fillStyle='#c72f61';ctx.font='bold 66px sans-serif';drawFit(ctx,v.name||'まったりマルシェ',W/2,165,960,74,1);ctx.restore();
 ctx.fillStyle=green;ctx.font='bold 26px sans-serif';drawFit(ctx,$('flyerCatch').value.trim()||v.desc||'素敵な出会いとお気に入りを見つけよう',W/2,215,940,32,1);
 ctx.fillStyle='#fff4ce';ctx.strokeStyle=gold;ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(65,250,950,175,22);ctx.fill();ctx.stroke();
 let dateLabel=eventDateLabel(v);
