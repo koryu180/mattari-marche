@@ -117,7 +117,7 @@ function paintMarketBackdrop(ctx,W,H,mode,theme='bakery'){
  let bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#fffdf1');bg.addColorStop(.48,'#f1f6df');bg.addColorStop(1,'#fff2d7');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
  ctx.strokeStyle=gold;ctx.lineWidth=11;ctx.strokeRect(15,15,W-30,H-30);ctx.strokeStyle=green;ctx.lineWidth=3;ctx.strokeRect(34,34,W-68,H-68);
  // Bakery theme: keep the title area calm and readable; use small bakery motifs only at the edges.
- let bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#fffdf2');bg.addColorStop(.55,'#f5f4df');bg.addColorStop(1,'#fff0d8');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+ bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#fffdf2');bg.addColorStop(.55,'#f5f4df');bg.addColorStop(1,'#fff0d8');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
  ctx.fillStyle='rgba(255,255,255,.42)';ctx.beginPath();ctx.roundRect(52,52,W-104,H-104,30);ctx.fill();
  ctx.strokeStyle=gold;ctx.lineWidth=11;ctx.strokeRect(15,15,W-30,H-30);ctx.strokeStyle=green;ctx.lineWidth=3;ctx.strokeRect(34,34,W-68,H-68);
  // Small wheat sprigs at the upper corners, away from the headline.
