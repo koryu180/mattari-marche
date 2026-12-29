@@ -114,10 +114,13 @@ ctx.fillStyle=green;ctx.font='bold 25px sans-serif';drawFit(ctx,[v.place,v.addre
 ctx.fillStyle=green;ctx.font='bold 30px sans-serif';ctx.fillText('出店者のご紹介',W/2,470);ctx.fillStyle=gold;ctx.fillRect(95,485,890,3);
 let count=Math.min(vs.length,6),cols=2,rows=Math.max(1,Math.ceil(count/cols)),cardH=count<=4?205:145,startY=500,cardW=455,gap=20;
 let imgs=await Promise.all(vs.slice(0,6).map(x=>new Promise(resolve=>{if(!x.photo){resolve(null);return}let im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=x.photo})));
-vs.slice(0,6).forEach((x,n)=>{let col=n%2,row=Math.floor(n/2),px=75+col*(cardW+gap),py=startY+row*(cardH+10),photoW=count>4?88:128;
+vs.slice(0,6).forEach((x,n)=>{let col=n%2,row=Math.floor(n/2),px=75+col*(cardW+gap),py=startY+row*(cardH+10),photoH=count<=4?88:55;
 ctx.fillStyle='#fffdf5';ctx.strokeStyle=gold;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(px,py,cardW,cardH,14);ctx.fill();ctx.stroke();
-let im=imgs[n];if(im){ctx.save();ctx.beginPath();ctx.roundRect(px+8,py+8,photoW,cardH-16,9);ctx.clip();let sc=Math.max(photoW/im.width,(cardH-16)/im.height),iw=im.width*sc,ih=im.height*sc;ctx.drawImage(im,px+8+(photoW-iw)/2,py+8+(cardH-16-ih)/2,iw,ih);ctx.restore()}
-let tx=px+photoW+20,tw=cardW-photoW-34;ctx.textAlign='left';ctx.fillStyle=deep;ctx.font=count>4?'bold 19px sans-serif':'bold 23px sans-serif';drawFitLeft(ctx,x.name||'',tx,py+32,tw,23,1);ctx.fillStyle='#4a4030';ctx.font=count>4?'15px sans-serif':'17px sans-serif';drawFitLeft(ctx,x.category||'',tx,py+61,tw,20,1);ctx.fillStyle='#a44e20';ctx.font='bold 19px sans-serif';drawFitLeft(ctx,x.menuPrice||x.price||'',tx,py+88,tw,21,1);if(count<=4){ctx.fillStyle='#4a4030';ctx.font='15px sans-serif';drawFitLeft(ctx,x.intro||'',tx,py+116,tw,18,2)}ctx.fillStyle='#a43d64';ctx.font='15px sans-serif';drawFitLeft(ctx,x.instagram||'',tx,py+cardH-15,tw,17,1);
+let im=imgs[n];if(im){ctx.save();ctx.beginPath();ctx.roundRect(px+8,py+8,cardW-16,photoH,9);ctx.clip();let sc=Math.max((cardW-16)/im.width,photoH/im.height),iw=im.width*sc,ih=im.height*sc;ctx.drawImage(im,px+8+(cardW-16-iw)/2,py+8+(photoH-ih)/2,iw,ih);ctx.restore()}
+ctx.textAlign='center';ctx.fillStyle=deep;ctx.font=count>4?'bold 19px sans-serif':'bold 22px sans-serif';drawFit(ctx,x.name||'',px+cardW/2,py+photoH+31,cardW-28,22,1);
+ctx.fillStyle='#4a4030';ctx.font=count>4?'14px sans-serif':'16px sans-serif';drawFit(ctx,x.category||'',px+cardW/2,py+photoH+53,cardW-28,18,1);
+ctx.fillStyle='#a44e20';ctx.font='bold 18px sans-serif';drawFit(ctx,x.menuPrice||x.price||'',px+cardW/2,py+photoH+74,cardW-28,19,1);
+ctx.fillStyle='#a43d64';ctx.font='14px sans-serif';drawFit(ctx,x.instagram||'',px+cardW/2,py+cardH-10,cardW-28,16,1);
 });
 if(vs.length>6){ctx.textAlign='center';ctx.fillStyle=ink;ctx.font='18px sans-serif';ctx.fillText('ほか '+(vs.length-6)+' 店舗',W/2,1035)}
 ctx.fillStyle=green;ctx.fillRect(65,990,W-130,58);
