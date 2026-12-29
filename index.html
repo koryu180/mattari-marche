@@ -112,16 +112,24 @@ ctx.fillStyle=deep;ctx.font='bold 42px sans-serif';ctx.fillText(dateLabel,W/2,31
 ctx.fillStyle='#a44e20';ctx.font='bold 32px sans-serif';ctx.fillText(v.time||'',W/2,355);
 ctx.fillStyle=green;ctx.font='bold 25px sans-serif';drawFit(ctx,[v.place,v.address].filter(Boolean).join('　'),W/2,395,900,28,1);
 ctx.fillStyle=green;ctx.font='bold 30px sans-serif';ctx.fillText('出店者のご紹介',W/2,470);ctx.fillStyle=gold;ctx.fillRect(95,485,890,3);
-let count=Math.min(vs.length,6),cols=2,rows=Math.max(1,Math.ceil(count/cols)),cardH=count<=2?205:Math.min(145,Math.floor((525-rows*12)/rows)),startY=500,cardW=455,gap=20;
+let count=Math.min(vs.length,6),cols=2,rows=Math.max(1,Math.ceil(count/cols)),cardH=count<=4?205:145,startY=500,cardW=455,gap=20;
 let imgs=await Promise.all(vs.slice(0,6).map(x=>new Promise(resolve=>{if(!x.photo){resolve(null);return}let im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=x.photo})));
-vs.slice(0,6).forEach((x,n)=>{let col=n%2,row=Math.floor(n/2),px=75+col*(cardW+gap),py=startY+row*(cardH+10);
+vs.slice(0,6).forEach((x,n)=>{let col=n%2,row=Math.floor(n/2),px=75+col*(cardW+gap),py=startY+row*(cardH+10),photoW=count>4?88:128;
 ctx.fillStyle='#fffdf5';ctx.strokeStyle=gold;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(px,py,cardW,cardH,14);ctx.fill();ctx.stroke();
-let im=imgs[n];if(im){ctx.save();ctx.beginPath();ctx.roundRect(px+8,py+8,110,cardH-16,9);ctx.clip();let sc=Math.max(110/im.width,(cardH-16)/im.height),iw=im.width*sc,ih=im.height*sc;ctx.drawImage(im,px+8+(110-iw)/2,py+8+(cardH-16-ih)/2,iw,ih);ctx.restore()}
-let tx=px+130,tw=cardW-145;ctx.textAlign='left';ctx.fillStyle=deep;ctx.font='bold 23px sans-serif';drawFit(ctx,x.name||'',tx,py+32,tw,25,1);ctx.fillStyle='#4a4030';ctx.font='17px sans-serif';drawFit(ctx,x.category||'',tx,py+58,tw,20,1);ctx.fillStyle='#a44e20';ctx.font='bold 19px sans-serif';drawFit(ctx,x.menuPrice||x.price||'',tx,py+83,tw,21,1);ctx.fillStyle='#a43d64';ctx.font='16px sans-serif';drawFit(ctx,x.instagram||'',tx,py+cardH-16,tw,18,1);
+let im=imgs[n];if(im){ctx.save();ctx.beginPath();ctx.roundRect(px+8,py+8,photoW,cardH-16,9);ctx.clip();let sc=Math.max(photoW/im.width,(cardH-16)/im.height),iw=im.width*sc,ih=im.height*sc;ctx.drawImage(im,px+8+(photoW-iw)/2,py+8+(cardH-16-ih)/2,iw,ih);ctx.restore()}
+let tx=px+photoW+20,tw=cardW-photoW-34;ctx.textAlign='left';ctx.fillStyle=deep;ctx.font=count>4?'bold 19px sans-serif':'bold 23px sans-serif';drawFitLeft(ctx,x.name||'',tx,py+32,tw,23,1);ctx.fillStyle='#4a4030';ctx.font=count>4?'15px sans-serif':'17px sans-serif';drawFitLeft(ctx,x.category||'',tx,py+61,tw,20,1);ctx.fillStyle='#a44e20';ctx.font='bold 19px sans-serif';drawFitLeft(ctx,x.menuPrice||x.price||'',tx,py+88,tw,21,1);if(count<=4){ctx.fillStyle='#4a4030';ctx.font='15px sans-serif';drawFitLeft(ctx,x.intro||'',tx,py+116,tw,18,2)}ctx.fillStyle='#a43d64';ctx.font='15px sans-serif';drawFitLeft(ctx,x.instagram||'',tx,py+cardH-15,tw,17,1);
 });
 if(vs.length>6){ctx.textAlign='center';ctx.fillStyle=ink;ctx.font='18px sans-serif';ctx.fillText('ほか '+(vs.length-6)+' 店舗',W/2,1035)}
 ctx.fillStyle=green;ctx.fillRect(65,990,W-130,58);
 ctx.fillStyle='#fff5d6';ctx.font='bold 21px sans-serif';ctx.textAlign='center';ctx.fillText((v.contact||'入場無料')+(v.instagram?'　'+v.instagram:''),W/2,1027);
+}
+function drawFitLeft(ctx,text,x,y,maxWidth,lineHeight,maxLines){
+let chars=Array.from(String(text||'')),lines=[],line='';
+for(let ch of chars){let test=line+ch;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=ch}else line=test}
+if(line)lines.push(line);
+if(lines.length>maxLines){lines=lines.slice(0,maxLines);let last=Array.from(lines[maxLines-1]);while(last.length&&ctx.measureText(last.join('')+'…').width>maxWidth)last.pop();lines[maxLines-1]=last.join('')+'…'}
+ctx.textAlign='left';lines.forEach((s,i)=>ctx.fillText(s,x,y+i*lineHeight));
+return lines.length;
 }
 function drawFit(ctx,text,x,y,maxWidth,lineHeight,maxLines){
 let chars=Array.from(String(text||'')),lines=[],line='';
