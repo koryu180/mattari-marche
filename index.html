@@ -12,7 +12,7 @@
 <div class="actions"><button class="btn primary" type="submit" id="save">出店者を登録する</button><button class="btn secondary hidden" type="button" id="cancel" onclick="reset()">キャンセル</button></div></form>
 <div class="notice">保存先はこのiPhoneのブラウザ内です。ブラウザのWebサイトデータを消去すると消える場合があります。定期的にバックアップしてください。</div></div></section>
 <section id="lst" class="hidden"><div class="panel"><div style="display:flex;justify-content:space-between"><h2>登録済み出店者</h2><span class="count" id="count">0件</span></div><div id="items"></div></div><div class="panel"><h2>データのバックアップ</h2><p class="sub">機種変更やデータ移行に備えて保存できます。</p><div class="actions"><button class="btn secondary" onclick="backup()">データを書き出す</button><label class="upload" style="margin:0"><input type="file" id="restore" accept=".json,application/json"><span>バックアップを読み込む</span></label></div></div></section>
-<section id="evt" class="hidden"><div class="panel"><h2 id="eventTitle">新しいイベントを登録</h2><p class="sub">開催情報を登録して、チラシ作成に使います。</p><form id="eventForm"><input type="hidden" id="eventId"><label>イベント名 *</label><input id="eventName" required placeholder="例：まったりマルシェ"><div class="grid"><div><label>開催日 *</label><input id="eventDate" type="date" required></div><div><label>開催時間</label><input id="eventTime" placeholder="10:00〜16:00"></div></div><label>会場 *</label><input id="eventPlace" required placeholder="会場名・住所"><label>イベント紹介文</label><textarea id="eventDesc" placeholder="イベントの内容・見どころ"></textarea><label>主催・お問い合わせ</label><input id="eventContact" placeholder="主催者名・連絡先"><label>参加出店者</label><div id="vendorChecks" class="notice">出店者一覧から登録してください。</div><div class="actions"><button class="btn primary" type="submit" id="eventSave">イベントを登録する</button><button class="btn secondary hidden" type="button" id="eventCancel" onclick="resetEvent()">キャンセル</button></div></form></div><div class="panel"><h2>登録済みイベント</h2><div id="eventItems"></div></div></section>
+<section id="evt" class="hidden"><div class="panel"><h2 id="eventTitle">新しいイベントを登録</h2><p class="sub">開催情報を登録して、チラシ作成に使います。</p><form id="eventForm"><input type="hidden" id="eventId"><label>イベント名 *</label><input id="eventName" required placeholder="例：まったりマルシェ"><div class="grid"><div><label>開催日 *</label><input id="eventDate" type="date" required></div><div><label>開催時間</label><input id="eventTime" placeholder="10:00〜16:00"></div></div><label>会場名 *</label><input id="eventPlace" required placeholder="例：フルフル松崎本店"><label>会場住所</label><input id="eventAddress" placeholder="例：福岡市東区松崎2丁目15-22"><label>イベント紹介文</label><textarea id="eventDesc" placeholder="イベントの内容・見どころ"></textarea><label>主催・お問い合わせ</label><input id="eventContact" placeholder="例：主催 すまいりすと"><label>主催者Instagram</label><input id="eventInstagram" placeholder="例：@smilelist2022"><label>参加出店者</label><div id="vendorChecks" class="notice">出店者一覧から登録してください。</div><div class="actions"><button class="btn primary" type="submit" id="eventSave">イベントを登録する</button><button class="btn secondary hidden" type="button" id="eventCancel" onclick="resetEvent()">キャンセル</button></div></form></div><div class="panel"><h2>登録済みイベント</h2><div id="eventItems"></div></div></section>
 <section id="fly" class="hidden"><div class="panel"><h2>チラシを作成</h2><p class="sub">イベントを選ぶと、登録情報と出店者情報を反映します。</p><label>イベントを選択</label><select id="flyerEvent" style="width:100%;padding:12px;border:1px solid #d7e0d5;border-radius:11px;background:#fbfcfa;font:inherit"><option value="">イベントを選択してください</option></select><label>チラシのひとこと（任意）</label><input id="flyerCatch" placeholder="例：素敵な出会いとお気に入りを見つけよう"><div class="actions"><button class="btn primary" onclick="makeFlyer()" type="button">プレビューを更新</button></div><div class="notice">チラシは縦長画像で作成します。文字量や出店者数によって、保存後に見え方を確認してください。</div></div><div class="panel"><h2>チラシプレビュー</h2><canvas id="flyerCanvas" width="1080" height="1350" style="width:100%;height:auto;border-radius:12px;background:#edf2e9"></canvas><div class="actions"><button class="btn primary" type="button" onclick="downloadFlyer()">チラシ画像を保存</button></div></div></section>
 </main><footer>🌱 まったりマルシェ管理　｜　このiPhone内に保存</footer><div class="toast" id="toast"></div>
 <script>
@@ -42,8 +42,8 @@ $('restore').addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;
 
 function renderChecks(selected=[]){$('vendorChecks').innerHTML=data.length?data.map(v=>`<label style="display:flex;gap:9px;align-items:center;font-weight:500;margin:10px 0"><input type="checkbox" name="vendors" value="${esc(v.id)}" ${selected.includes(v.id)?'checked':''} style="width:auto">${esc(v.name)} <small style="color:#718075">${esc(v.category)}</small></label>`).join(''):'出店者一覧から出店者を登録してください。'}
 function resetEvent(){$('eventForm').reset();$('eventId').value='';$('eventTitle').textContent='新しいイベントを登録';$('eventSave').textContent='イベントを登録する';$('eventCancel').classList.add('hidden');renderChecks()}
-$('eventForm').addEventListener('submit',async e=>{e.preventDefault();let chosen=[...document.querySelectorAll('input[name="vendors"]:checked')];let id=$('eventId').value||String(Date.now()),v={id,name:$('eventName').value.trim(),date:$('eventDate').value,time:$('eventTime').value.trim(),place:$('eventPlace').value.trim(),desc:$('eventDesc').value.trim(),contact:$('eventContact').value.trim(),vendors:[...document.querySelectorAll('input[name="vendors"]:checked')].map(x=>x.value)};let i=events.findIndex(x=>x.id===id);if(i>=0)events[i]=v;else events.unshift(v);try{await persistEvents();resetEvent();renderEvents();refreshEventOptions();msg('イベントを保存しました')}catch(err){alert('イベントを保存できませんでした')}});
-function editEvent(id){let v=events.find(x=>x.id===id);if(!v)return;$('eventId').value=v.id;$('eventName').value=v.name;$('eventDate').value=v.date;$('eventTime').value=v.time;$('eventPlace').value=v.place;$('eventDesc').value=v.desc;$('eventContact').value=v.contact;$('eventTitle').textContent='イベントを編集';$('eventSave').textContent='変更を保存';$('eventCancel').classList.remove('hidden');renderChecks(v.vendors||[]);scrollTo(0,0)}
+$('eventForm').addEventListener('submit',async e=>{e.preventDefault();let chosen=[...document.querySelectorAll('input[name="vendors"]:checked')];let id=$('eventId').value||String(Date.now()),v={id,name:$('eventName').value.trim(),date:$('eventDate').value,time:$('eventTime').value.trim(),place:$('eventPlace').value.trim(),address:$('eventAddress').value.trim(),desc:$('eventDesc').value.trim(),contact:$('eventContact').value.trim(),instagram:$('eventInstagram').value.trim(),vendors:[...document.querySelectorAll('input[name="vendors"]:checked')].map(x=>x.value)};let i=events.findIndex(x=>x.id===id);if(i>=0)events[i]=v;else events.unshift(v);try{await persistEvents();resetEvent();renderEvents();refreshEventOptions();msg('イベントを保存しました')}catch(err){alert('イベントを保存できませんでした')}});
+function editEvent(id){let v=events.find(x=>x.id===id);if(!v)return;$('eventId').value=v.id;$('eventName').value=v.name;$('eventDate').value=v.date;$('eventTime').value=v.time;$('eventPlace').value=v.place;$('eventAddress').value=v.address||'';$('eventDesc').value=v.desc;$('eventContact').value=v.contact;$('eventInstagram').value=v.instagram||'';$('eventTitle').textContent='イベントを編集';$('eventSave').textContent='変更を保存';$('eventCancel').classList.remove('hidden');renderChecks(v.vendors||[]);scrollTo(0,0)}
 async function deleteEvent(id){let v=events.find(x=>x.id===id);if(v&&confirm('「'+v.name+'」を削除しますか？')){events=events.filter(x=>x.id!==id);await persistEvents();renderEvents();refreshEventOptions();msg('イベントを削除しました')}}
 function renderEvents(){$('eventItems').innerHTML=events.length?events.map(v=>`<div class="vendor"><div class="vinfo"><b>${esc(v.name)}</b><small>${esc(v.date)}　${esc(v.time)}｜${esc(v.place)}</small><small>出店者 ${((v.vendors||[]).length)}組</small></div><button class="edit" onclick="editEvent('${v.id}')">編集</button><button class="edit" style="color:#a4473f" onclick="deleteEvent('${v.id}')">削除</button></div>`).join(''):'<div class="empty">まだイベントがありません。</div>'}
 function refreshEventOptions(){let old=$('flyerEvent').value;$('flyerEvent').innerHTML='<option value="">イベントを選択してください</option>'+events.map(v=>`<option value="${esc(v.id)}">${esc(v.name)}（${esc(v.date)}）</option>`).join('');if(events.some(v=>v.id===old))$('flyerEvent').value=old}
@@ -52,8 +52,8 @@ let id=$('flyerEvent').value,v=events.find(x=>x.id===id);
 if(!v){alert('先にイベントを選択してください');return}
 let vs=(v.vendors||[]).map(id=>data.find(x=>x.id===id)).filter(Boolean);
 let c=$('flyerCanvas'),ctx=c.getContext('2d'),W=1080;
-let cols=vs.length<=1?1:2,cardW=cols===1?900:465,cardH=430,gap=24,top=825;
-let rows=Math.max(1,Math.ceil(vs.length/cols)),footY=top+rows*(cardH+gap)+20,H=footY+235;
+let cols=vs.length<=1?1:2,cardW=cols===1?900:465,cardH=450,gap=24,top=850;
+let rows=Math.max(1,Math.ceil(vs.length/cols)),footY=top+rows*(cardH+gap)+20,H=footY+270;
 c.width=W;c.height=H;
 const green='#17472e',deep='#103820',gold='#d6a52f',ink='#2c2418';
 let bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#fffdf0');bg.addColorStop(.52,'#eef5df');bg.addColorStop(1,'#fff5d8');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
@@ -66,11 +66,11 @@ ctx.fillStyle=deep;ctx.font='bold 78px sans-serif';drawFit(ctx,v.name||'まっ�
 ctx.fillStyle=green;ctx.font='bold 32px sans-serif';drawFit(ctx,$('flyerCatch').value.trim()||v.desc||'素敵な出会いとお気に入りを見つけよう',W/2,385,920,40,2);
 ctx.fillStyle='#fff4ce';ctx.strokeStyle=gold;ctx.lineWidth=4;ctx.beginPath();ctx.roundRect(75,455,930,295,28);ctx.fill();ctx.stroke();
 ctx.fillStyle=green;ctx.font='bold 34px sans-serif';ctx.fillText('開催日',W/2,510);
-ctx.fillStyle=deep;ctx.font='bold 60px sans-serif';ctx.fillText(v.date||'',W/2,580);
+let dateLabel=v.date||'';if(v.date){let parts=v.date.split('-').map(Number),dt=new Date(parts[0],parts[1]-1,parts[2]),wd=['日','月','火','水','木','金','土'][dt.getDay()];dateLabel=v.date+'（'+wd+'）'}ctx.fillStyle=deep;ctx.font='bold 56px sans-serif';ctx.fillText(dateLabel,W/2,580);
 ctx.fillStyle='#a44e20';ctx.font='bold 37px sans-serif';ctx.fillText(v.time||'',W/2,635);
-ctx.fillStyle=green;ctx.font='bold 30px sans-serif';drawFit(ctx,v.place||'',W/2,690,850,36,2);
-ctx.fillStyle=green;ctx.font='bold 42px sans-serif';ctx.fillText('出店者のご紹介',W/2,795);
-ctx.fillStyle=gold;ctx.fillRect(100,810,880,4);
+ctx.fillStyle=green;ctx.font='bold 30px sans-serif';drawFit(ctx,v.place||'',W/2,680,850,36,1);if(v.address){ctx.fillStyle='#4a4030';ctx.font='24px sans-serif';drawFit(ctx,v.address,W/2,718,850,29,1)}
+ctx.fillStyle=green;ctx.font='bold 42px sans-serif';ctx.fillText('出店者のご紹介',W/2,810);
+ctx.fillStyle=gold;ctx.fillRect(100,825,880,4);
 const loaded=await Promise.all(vs.map(x=>new Promise(resolve=>{if(!x.photo){resolve(null);return}let im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=x.photo})));
 vs.forEach((x,n)=>{
  let col=n%cols,row=Math.floor(n/cols),px=(W-(cardW*cols+20*(cols-1)))/2+col*(cardW+20),py=top+row*(cardH+gap);
@@ -81,13 +81,13 @@ vs.forEach((x,n)=>{
  ctx.textAlign='center';ctx.fillStyle=deep;ctx.font='bold 30px sans-serif';drawFit(ctx,x.name||'',px+cardW/2,py+220,cardW-34,35,1);
  ctx.fillStyle='#4a4030';ctx.font='22px sans-serif';drawFit(ctx,x.category||'',px+cardW/2,py+258,cardW-34,28,1);
  ctx.fillStyle='#a44e20';ctx.font='bold 24px sans-serif';drawFit(ctx,x.menuPrice||x.price||'',px+cardW/2,py+290,cardW-34,29,1);
- ctx.fillStyle='#4a4030';ctx.font='19px sans-serif';drawFit(ctx,x.intro||'',px+cardW/2,py+322,cardW-38,24,3);
+ ctx.fillStyle='#4a4030';ctx.font='20px sans-serif';drawFit(ctx,x.intro||'',px+cardW/2,py+322,cardW-38,25,4);
  if(x.instagram){ctx.fillStyle='#a43d64';ctx.font='20px sans-serif';drawFit(ctx,x.instagram,px+cardW/2,py+cardH-18,cardW-34,24,1)}
 });
 if(!vs.length){ctx.fillStyle=ink;ctx.font='28px sans-serif';ctx.fillText('出店者情報は準備中です',W/2,top+120)}
-ctx.fillStyle=green;ctx.fillRect(48,footY,W-96,155);
+ctx.fillStyle=green;ctx.fillRect(48,footY,W-96,190);
 ctx.fillStyle='#fff5d6';ctx.textAlign='center';ctx.font='bold 29px sans-serif';ctx.fillText('入場無料　※各出店の料金は別途',W/2,footY+52);
-ctx.font='25px sans-serif';drawFit(ctx,v.contact||'ご予約・お問い合わせは各出店者まで',W/2,footY+100,W-130,30,1);
+ctx.font='25px sans-serif';drawFit(ctx,v.contact||'ご予約・お問い合わせは各出店者まで',W/2,footY+96,W-130,30,1);if(v.instagram){ctx.fillStyle='#fff5d6';ctx.font='23px sans-serif';drawFit(ctx,v.instagram,W/2,footY+135,W-130,28,1)}
 ctx.fillStyle=gold;ctx.font='23px sans-serif';ctx.fillText('NATURAL • GREEN • MARKET',W/2,H-55);
 }
 function drawFit(ctx,text,x,y,maxWidth,lineHeight,maxLines){
