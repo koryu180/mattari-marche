@@ -44,65 +44,41 @@ async function makeFlyer(){
 let id=$('flyerEvent').value,v=events.find(x=>x.id===id);
 if(!v){alert('先にイベントを選択してください');return}
 let vs=(v.vendors||[]).map(id=>data.find(x=>x.id===id)).filter(Boolean).slice(0,4);
-let c=$('flyerCanvas'),ctx=c.getContext('2d'),W=1080,H=1800;
-c.width=W;c.height=H;
-const cream='#fffdf2',green='#244b32',deep='#173b28',gold='#bd9850',muted='#6d755f';
-ctx.fillStyle=cream;ctx.fillRect(0,0,W,H);
-// warm light and leafy border
-let grad=ctx.createLinearGradient(0,0,W,H);grad.addColorStop(0,'#fffef4');grad.addColorStop(.55,'#f5f3df');grad.addColorStop(1,'#edf3dc');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
-function leaf(x,y,angle,scale,color){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(0,0,34*scale,13*scale,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#78935d';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-28*scale,0);ctx.lineTo(28*scale,0);ctx.stroke();ctx.restore()}
-function branch(x,y,flip=1){ctx.save();ctx.translate(x,y);ctx.scale(flip,1);ctx.strokeStyle='#66854c';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(75,55,155,5);ctx.stroke();[[35,20,-.5],[75,34,.5],[115,25,-.4]].forEach(([a,b,r])=>leaf(a,b,r,1,'#8eaa60'));ctx.restore()}
-branch(0,70,1);branch(W,70,-1);branch(0,H-65,1);branch(W,H-65,-1);
-// double ornamental frame
-ctx.strokeStyle=gold;ctx.lineWidth=5;ctx.strokeRect(26,26,W-52,H-52);ctx.strokeStyle='#718b5b';ctx.lineWidth=2;ctx.strokeRect(42,42,W-84,H-84);
-// top title zone
-ctx.textAlign='center';ctx.fillStyle='#4f633d';ctx.font='bold 28px sans-serif';ctx.fillText('パン屋さんで　占い・癒し・体験',W/2,112);
-ctx.fillStyle=gold;ctx.font='30px serif';ctx.fillText('❧　✧　❧',W/2,160);
-ctx.fillStyle=deep;ctx.font='bold 92px Georgia,serif';ctx.fillText('Full Full de',W/2,270);
-ctx.font='bold 104px sans-serif';ctx.fillText('まったり',W/2,375);
-ctx.fillStyle=gold;ctx.beginPath();ctx.moveTo(230,415);ctx.lineTo(850,415);ctx.lineTo(820,475);ctx.lineTo(260,475);ctx.closePath();ctx.fill();
-ctx.fillStyle='#302819';ctx.font='bold 30px sans-serif';ctx.fillText($('flyerCatch').value.trim()||'パンの香りに包まれて 心もゆるむ まったりイベント',W/2,455);
-// date and venue
-ctx.fillStyle=green;ctx.font='bold 32px sans-serif';ctx.fillText('開催日',185,565);
-ctx.font='bold 72px sans-serif';ctx.textAlign='left';ctx.fillText(v.date||'',300,580);
-ctx.fillStyle='#a36d3f';ctx.font='bold 40px sans-serif';ctx.fillText(v.time||'',300,650);
-ctx.textAlign='center';ctx.fillStyle=green;ctx.font='bold 38px sans-serif';wrapText(ctx,v.place||'',W/2,720,850,48);
-// event description box
-let descY=785;
-ctx.fillStyle='#fffef7';ctx.strokeStyle='#c8b078';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(58,descY,964,vs.length?180:300,24);ctx.fill();ctx.stroke();
-ctx.fillStyle=green;ctx.font='bold 36px sans-serif';ctx.fillText('イベントのご案内',W/2,descY+52);
-ctx.fillStyle='#3c392d';ctx.font='27px sans-serif';
-let desc=v.desc||'占い・癒し・体験、そして美味しいパンをお楽しみください。';
-wrapText(ctx,desc,W/2,descY+105,850,40);
-// vendor section, up to four exhibitors
-let vendorY=descY+(vs.length?220:340);
-ctx.fillStyle=green;ctx.font='bold 42px sans-serif';ctx.fillText('出店者のご紹介',W/2,vendorY);
-ctx.fillStyle=gold;ctx.fillRect(100,vendorY+22,880,3);
-vendorY+=58;
-const loaded=await Promise.all(vs.map(x=>new Promise(resolve=>{
- if(!x.photo){resolve(null);return}
- let im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=x.photo;
-})));
-let cardH=vs.length>=3?190:220;
+let c=$('flyerCanvas'),ctx=c.getContext('2d'),W=1080,H=1650;c.width=W;c.height=H;
+const green='#17472e',deep='#103820',gold='#d6a52f',cream='#fff9e8',ink='#2c2418';
+let bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#fffdf0');bg.addColorStop(.55,'#eef5df');bg.addColorStop(1,'#fff5d8');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+ctx.strokeStyle=gold;ctx.lineWidth=10;ctx.strokeRect(16,16,W-32,H-32);ctx.strokeStyle=green;ctx.lineWidth=3;ctx.strokeRect(34,34,W-68,H-68);
+function leaf(x,y,r,s){ctx.save();ctx.translate(x,y);ctx.rotate(r);ctx.fillStyle='#6e9c3c';ctx.beginPath();ctx.ellipse(0,0,40*s,17*s,0,0,Math.PI*2);ctx.fill();ctx.restore()}
+for(let i=0;i<8;i++){leaf(40+i*34,70+(i%2)*24,-.6,.8);leaf(W-40-i*34,70+(i%2)*24,.6,.8);leaf(40+i*34,H-65,-.6,.8);leaf(W-40-i*34,H-65,.6,.8)}
+ctx.textAlign='center';ctx.fillStyle=green;ctx.font='bold 30px sans-serif';ctx.fillText('パン屋さんで　占い・癒し・体験',W/2,125);
+ctx.fillStyle=gold;ctx.font='34px serif';ctx.fillText('✧　❧　✧',W/2,180);
+ctx.fillStyle=deep;ctx.font='bold 96px Georgia,serif';ctx.fillText(v.name||'まったりマルシェ',W/2,300);
+ctx.fillStyle=green;ctx.font='bold 38px sans-serif';ctx.fillText($('flyerCatch').value.trim()||'素敵な出会いとお気に入りを見つけよう',W/2,365);
+ctx.fillStyle='#fff4ce';ctx.strokeStyle=gold;ctx.lineWidth=4;ctx.beginPath();ctx.roundRect(75,410,930,250,28);ctx.fill();ctx.stroke();
+ctx.fillStyle=green;ctx.font='bold 34px sans-serif';ctx.fillText('開催日',W/2,465);
+ctx.fillStyle=deep;ctx.font='bold 64px sans-serif';ctx.fillText(v.date||'',W/2,535);
+ctx.fillStyle='#a44e20';ctx.font='bold 38px sans-serif';ctx.fillText(v.time||'',W/2,590);
+ctx.fillStyle=green;ctx.font='bold 34px sans-serif';wrapText(ctx,v.place||'',W/2,635,860,42);
+ctx.fillStyle=green;ctx.font='bold 42px sans-serif';ctx.fillText('出店者のご紹介',W/2,735);
+ctx.fillStyle=gold;ctx.fillRect(100,760,880,4);
+const loaded=await Promise.all(vs.map(x=>new Promise(resolve=>{if(!x.photo){resolve(null);return}let im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=x.photo})));
+let cardsTop=790,gap=22,cardW=465,cardH=345;
 vs.forEach((x,i)=>{
- let top=vendorY+i*(cardH+14);
- ctx.fillStyle='#fffef8';ctx.strokeStyle='#cbb77f';ctx.lineWidth=2;
- ctx.beginPath();ctx.roundRect(76,top,928,cardH,22);ctx.fill();ctx.stroke();
- let im=loaded[i],px=100,py=top+20,sz=cardH-40;
- if(im){ctx.save();ctx.beginPath();ctx.roundRect(px,py,sz,sz,16);ctx.clip();let scale=Math.max(sz/im.width,sz/im.height),iw=im.width*scale,ih=im.height*scale;ctx.drawImage(im,px+(sz-iw)/2,py+(sz-ih)/2,iw,ih);ctx.restore()}
- else{ctx.fillStyle='#e7eddb';ctx.beginPath();ctx.roundRect(px,py,sz,sz,16);ctx.fill();ctx.fillStyle=muted;ctx.font='22px sans-serif';ctx.textAlign='center';ctx.fillText('写真',px+sz/2,py+sz/2+8)}
- let tx=px+sz+28,ty=top+55;
- ctx.textAlign='left';ctx.fillStyle=deep;ctx.font='bold 35px sans-serif';ctx.fillText(x.name||'',tx,ty);
- ctx.fillStyle='#3b3a30';ctx.font='26px sans-serif';
- let detail=[x.category,x.price].filter(Boolean).join('　｜　');
- if(detail)ty=wrapText(ctx,detail,tx,ty+42,640,34,true);
- if(x.instagram){ctx.fillStyle=muted;ctx.font='22px sans-serif';ctx.fillText(x.instagram,tx,Math.min(top+cardH-18,ty+6))}
+ let col=i%2,row=Math.floor(i/2),px=65+col*(cardW+20),py=cardsTop+row*(cardH+gap);
+ ctx.fillStyle='#fffdf5';ctx.strokeStyle=gold;ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(px,py,cardW,cardH,22);ctx.fill();ctx.stroke();
+ let im=loaded[i],ix=px+16,iy=py+16,iw=cardW-32,ih=175;
+ if(im){ctx.save();ctx.beginPath();ctx.roundRect(ix,iy,iw,ih,14);ctx.clip();let sc=Math.max(iw/im.width,ih/im.height),dw=im.width*sc,dh=im.height*sc;ctx.drawImage(im,ix+(iw-dw)/2,iy+(ih-dh)/2,dw,dh);ctx.restore()}
+ else{ctx.fillStyle='#e7efd9';ctx.beginPath();ctx.roundRect(ix,iy,iw,ih,14);ctx.fill();ctx.fillStyle='#75836d';ctx.font='24px sans-serif';ctx.fillText('プロフィール写真',px+cardW/2,iy+95)}
+ ctx.textAlign='center';ctx.fillStyle=deep;ctx.font='bold 31px sans-serif';wrapText(ctx,x.name||'',px+cardW/2,py+230,cardW-30,36);
+ ctx.fillStyle='#4a4030';ctx.font='23px sans-serif';let detail=[x.category,x.price].filter(Boolean).join('　｜　');if(detail)wrapText(ctx,detail,px+cardW/2,py+278,cardW-28,30);
+ if(x.instagram){ctx.fillStyle='#a43d64';ctx.font='21px sans-serif';ctx.fillText(x.instagram,px+cardW/2,py+325)}
 });
-if(!vs.length){ctx.fillStyle=muted;ctx.font='28px sans-serif';ctx.textAlign='center';ctx.fillText('出店者情報は準備中です',W/2,vendorY+65)}
-// footer ribbon
-ctx.fillStyle=deep;ctx.beginPath();ctx.moveTo(60,H-205);ctx.quadraticCurveTo(W/2,H-265,1020,H-205);ctx.lineTo(1020,H-105);ctx.quadraticCurveTo(W/2,H-55,60,H-105);ctx.closePath();ctx.fill();
-ctx.fillStyle='#fff8df';ctx.textAlign='center';ctx.font='bold 34px sans-serif';ctx.fillText(v.contact||'美味しいパンと癒しのひとときをお楽しみください',W/2,H-145);
-ctx.fillStyle=gold;ctx.font='24px serif';ctx.fillText('❧　NATURAL  •  GREEN  •  MARKET　❧',W/2,H-75);
+if(!vs.length){ctx.fillStyle=ink;ctx.font='28px sans-serif';ctx.fillText('出店者情報は準備中です',W/2,900)}
+let footY=cardsTop+2*(cardH+gap)+12;
+ctx.fillStyle=green;ctx.fillRect(48,footY,W-96,155);
+ctx.fillStyle='#fff5d6';ctx.textAlign='center';ctx.font='bold 29px sans-serif';ctx.fillText('入場無料　※各出店の料金は別途',W/2,footY+52);
+ctx.font='25px sans-serif';ctx.fillText(v.contact||'ご予約・お問い合わせは各出店者まで',W/2,footY+100);
+ctx.fillStyle=gold;ctx.font='23px sans-serif';ctx.fillText('NATURAL • GREEN • MARKET',W/2,H-55);
 }
 function wrapText(ctx,text,x,y,maxWidth,lineHeight,left=false){let words=String(text).split(''),line='',yy=y;for(let ch of words){let test=line+ch;if(ctx.measureText(test).width>maxWidth&&line){ctx.textAlign=left?'left':'center';ctx.fillText(line,x,yy);line=ch;yy+=lineHeight}else line=test}if(line){ctx.textAlign=left?'left':'center';ctx.fillText(line,x,yy)}return yy+lineHeight}
 function downloadFlyer(){if(!$('flyerEvent').value){alert('イベントを選択してプレビューを更新してください');return}makeFlyer();let a=document.createElement('a');a.download='まったりマルシェ_チラシ.png';a.href=$('flyerCanvas').toDataURL('image/png');a.click();msg('チラシ画像を保存しました')}
