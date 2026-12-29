@@ -94,6 +94,7 @@ ctx.fillStyle=green;ctx.fillRect(48,footY,W-96,190);
 ctx.fillStyle='#fff5d6';ctx.textAlign='center';ctx.font='bold 29px sans-serif';ctx.fillText('入場無料　※各出店の料金は別途',W/2,footY+52);
 ctx.font='25px sans-serif';drawFit(ctx,v.contact||'ご予約・お問い合わせは各出店者まで',W/2,footY+96,W-130,30,1);if(v.instagram){ctx.fillStyle='#fff5d6';ctx.font='23px sans-serif';drawFit(ctx,v.instagram,W/2,footY+135,W-130,28,1)}
 ctx.fillStyle=gold;ctx.font='23px sans-serif';ctx.fillText('NATURAL • GREEN • MARKET',W/2,H-55);
+if(format==='a4'){let source=document.createElement('canvas');source.width=c.width;source.height=c.height;source.getContext('2d').drawImage(c,0,0);let aw=2480,ah=3508;c.width=aw;c.height=ah;let out=c.getContext('2d');out.fillStyle='#ffffff';out.fillRect(0,0,aw,ah);let scale=Math.min((aw-160)/source.width,(ah-160)/source.height),dw=source.width*scale,dh=source.height*scale;out.drawImage(source,(aw-dw)/2,(ah-dh)/2,dw,dh)}
 }
 async function makeSquareFlyer(){
 let id=$('flyerEvent').value,v=events.find(x=>x.id===id);if(!v){alert('先にイベントを選択してください');return}
