@@ -13,7 +13,7 @@
 <div class="notice">保存先はこのiPhoneのブラウザ内です。ブラウザのWebサイトデータを消去すると消える場合があります。定期的にバックアップしてください。</div></div></section>
 <section id="lst" class="hidden"><div class="panel"><div style="display:flex;justify-content:space-between"><h2>登録済み出店者</h2><span class="count" id="count">0件</span></div><div id="items"></div></div><div class="panel"><h2>データのバックアップ</h2><p class="sub">機種変更やデータ移行に備えて保存できます。</p><div class="actions"><button class="btn secondary" onclick="backup()">データを書き出す</button><label class="upload" style="margin:0"><input type="file" id="restore" accept=".json,application/json"><span>バックアップを読み込む</span></label></div></div></section>
 <section id="evt" class="hidden"><div class="panel"><h2 id="eventTitle">新しいイベントを登録</h2><p class="sub">開催情報を登録して、チラシ作成に使います。</p><form id="eventForm"><input type="hidden" id="eventId"><label>イベント名 *</label><input id="eventName" required placeholder="例：まったりマルシェ"><div class="grid"><div><label>開催日 *</label><input id="eventDate" type="date" required></div><div><label>開催時間</label><input id="eventTime" placeholder="10:00〜16:00"></div></div><label>会場名 *</label><input id="eventPlace" required placeholder="例：フルフル松崎本店"><label>会場住所</label><input id="eventAddress" placeholder="例：福岡市東区松崎2丁目15-22"><label>イベント紹介文</label><textarea id="eventDesc" placeholder="イベントの内容・見どころ"></textarea><label>主催・お問い合わせ</label><input id="eventContact" placeholder="例：主催 すまいりすと"><label>主催者Instagram</label><input id="eventInstagram" placeholder="例：@smilelist2022"><label>参加出店者</label><div id="vendorChecks" class="notice">出店者一覧から登録してください。</div><div class="actions"><button class="btn primary" type="submit" id="eventSave">イベントを登録する</button><button class="btn secondary hidden" type="button" id="eventCancel" onclick="resetEvent()">キャンセル</button></div></form></div><div class="panel"><h2>登録済みイベント</h2><div id="eventItems"></div></div></section>
-<section id="fly" class="hidden"><div class="panel"><h2>チラシを作成</h2><p class="sub">イベントを選ぶと、登録情報と出店者情報を反映します。</p><label>イベントを選択</label><select id="flyerEvent" style="width:100%;padding:12px;border:1px solid #d7e0d5;border-radius:11px;background:#fbfcfa;font:inherit"><option value="">イベントを選択してください</option></select><label>チラシのひとこと（任意）</label><input id="flyerCatch" placeholder="例：素敵な出会いとお気に入りを見つけよう"><label>チラシサイズ</label><select id="flyerFormat" style="width:100%;padding:12px;border:1px solid #d7e0d5;border-radius:11px;background:#fbfcfa;font:inherit"><option value="portrait">縦長（詳細版）</option><option value="square">Instagram正方形（告知版）</option><option value="a4">A4縦・印刷用</option></select><div class="actions"><button class="btn primary" onclick="makeFlyer()" type="button">プレビューを更新</button></div><div class="notice">縦長は詳細紹介、正方形はSNS告知、A4は印刷向けです。サイズに合わせて自動配置します。</div></div><div class="panel"><h2>チラシプレビュー</h2><canvas id="flyerCanvas" width="1080" height="1350" style="width:100%;height:auto;border-radius:12px;background:#edf2e9"></canvas><div class="actions"><button class="btn primary" type="button" onclick="downloadFlyer()">チラシ画像を保存</button></div></div></section>
+<section id="fly" class="hidden"><div class="panel"><h2>チラシを作成</h2><p class="sub">イベントを選ぶと、登録情報と出店者情報を反映します。</p><label>イベントを選択</label><select id="flyerEvent" style="width:100%;padding:12px;border:1px solid #d7e0d5;border-radius:11px;background:#fbfcfa;font:inherit"><option value="">イベントを選択してください</option></select><label>チラシのひとこと（任意）</label><input id="flyerCatch" placeholder="例：素敵な出会いとお気に入りを見つけよう"><label>チラシサイズ</label><select id="flyerFormat" style="width:100%;padding:12px;border:1px solid #d7e0d5;border-radius:11px;background:#fbfcfa;font:inherit"><option value="portrait">縦長（詳細版）</option><option value="square">Instagram正方形（告知版）</option><option value="a4">A4縦・印刷用</option></select><div id="squarePageWrap" style="display:none;margin-top:12px"><label for="squarePage">正方形チラシのページ</label><select id="squarePage" onchange="makeFlyer()" style="width:100%;padding:12px;border:1px solid #d7e0d5;border-radius:11px;background:#fbfcfa;font:inherit"></select><div class="notice">7名以上の場合は6名ずつ複数ページに分けます。ページを選んで1枚ずつ保存してください。</div></div><div class="actions"><button class="btn primary" onclick="makeFlyer()" type="button">プレビューを更新</button></div><div class="notice">縦長は詳細紹介、正方形はSNS告知、A4は印刷向けです。サイズに合わせて自動配置します。</div></div><div class="panel"><h2>チラシプレビュー</h2><canvas id="flyerCanvas" width="1080" height="1350" style="width:100%;height:auto;border-radius:12px;background:#edf2e9"></canvas><div class="actions"><button class="btn primary" type="button" onclick="downloadFlyer()">チラシ画像を保存</button></div></div></section>
 </main><footer>🌱 まったりマルシェ管理　｜　このiPhone内に保存</footer><div class="toast" id="toast"></div>
 <script>
 const $=x=>document.getElementById(x), K='mattari_market_vendors_v1', EK='mattari_market_events_v1';
@@ -49,8 +49,15 @@ function renderEvents(){$('eventItems').innerHTML=events.length?events.map(v=>`<
 function refreshEventOptions(){let old=$('flyerEvent').value;$('flyerEvent').innerHTML='<option value="">イベントを選択してください</option>'+events.map(v=>`<option value="${esc(v.id)}">${esc(v.name)}（${esc(v.date)}）</option>`).join('');if(events.some(v=>v.id===old))$('flyerEvent').value=old}
 async function makeFlyer(){
 let format=$('flyerFormat')?.value||'portrait';
-if(format==='square'){await makeSquareFlyer();return}
+if(format==='square'){updateSquarePageOptions();await makeSquareFlyer();return}
+$('squarePageWrap').style.display='none';
 await makePortraitFlyer(format);
+}
+function updateSquarePageOptions(){
+let id=$('flyerEvent').value,v=events.find(x=>x.id===id),vs=v?(v.vendors||[]).map(id=>data.find(x=>x.id===id)).filter(Boolean):[],pages=Math.max(1,Math.ceil(vs.length/6)),sel=$('squarePage'),old=Number(sel.value)||1;
+$('squarePageWrap').style.display=pages>1?'block':'none';
+sel.innerHTML=Array.from({length:pages},(_,i)=>'<option value="'+(i+1)+'">ページ '+(i+1)+' / '+pages+'（出店者 '+(i*6+1)+'〜'+Math.min((i+1)*6,vs.length)+'名）</option>').join('');
+sel.value=String(Math.min(old,pages));
 }
 async function makePortraitFlyer(format='portrait'){
 let id=$('flyerEvent').value,v=events.find(x=>x.id===id);
@@ -111,10 +118,10 @@ let dateLabel=v.date||'';if(v.date){let p=v.date.split('-').map(Number),d=new Da
 ctx.fillStyle=deep;ctx.font='bold 42px sans-serif';ctx.fillText(dateLabel,W/2,310);
 ctx.fillStyle='#a44e20';ctx.font='bold 32px sans-serif';ctx.fillText(v.time||'',W/2,355);
 ctx.fillStyle=green;ctx.font='bold 25px sans-serif';drawFit(ctx,[v.place,v.address].filter(Boolean).join('　'),W/2,395,900,28,1);
-ctx.fillStyle=green;ctx.font='bold 30px sans-serif';ctx.fillText('出店者のご紹介',W/2,470);ctx.fillStyle=gold;ctx.fillRect(95,485,890,3);
-let count=Math.min(vs.length,6),cols=2,rows=Math.max(1,Math.ceil(count/cols)),cardH=count<=4?205:145,startY=500,cardW=455,gap=20;
-let imgs=await Promise.all(vs.slice(0,6).map(x=>new Promise(resolve=>{if(!x.photo){resolve(null);return}let im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=x.photo})));
-vs.slice(0,6).forEach((x,n)=>{let col=n%2,row=Math.floor(n/2),px=75+col*(cardW+gap),py=startY+row*(cardH+10),photoH=count<=4?88:55;
+ctx.fillStyle=green;ctx.font='bold 30px sans-serif';ctx.fillText(pages>1?'出店者のご紹介（'+page+' / '+pages+'）':'出店者のご紹介',W/2,470);ctx.fillStyle=gold;ctx.fillRect(95,485,890,3);
+let page=Math.max(1,Number($('squarePage')?.value)||1),pages=Math.max(1,Math.ceil(vs.length/6)),pageVendors=vs.slice((page-1)*6,page*6),count=pageVendors.length,cols=2,rows=Math.max(1,Math.ceil(count/cols)),cardH=count<=4?205:145,startY=500,cardW=455,gap=20;
+let imgs=await Promise.all(pageVendors.map(x=>new Promise(resolve=>{if(!x.photo){resolve(null);return}let im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=x.photo})));
+pageVendors.forEach((x,n)=>{let col=n%2,row=Math.floor(n/2),px=75+col*(cardW+gap),py=startY+row*(cardH+10),photoH=count<=4?88:55;
 ctx.fillStyle='#fffdf5';ctx.strokeStyle=gold;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(px,py,cardW,cardH,14);ctx.fill();ctx.stroke();
 let im=imgs[n];if(im){ctx.save();ctx.beginPath();ctx.roundRect(px+8,py+8,cardW-16,photoH,9);ctx.clip();let sc=Math.max((cardW-16)/im.width,photoH/im.height),iw=im.width*sc,ih=im.height*sc;ctx.drawImage(im,px+8+(cardW-16-iw)/2,py+8+(photoH-ih)/2,iw,ih);ctx.restore()}
 ctx.textAlign='center';ctx.fillStyle=deep;ctx.font=count>4?'bold 19px sans-serif':'bold 22px sans-serif';drawFit(ctx,x.name||'',px+cardW/2,py+photoH+31,cardW-28,22,1);
@@ -122,7 +129,7 @@ ctx.fillStyle='#4a4030';ctx.font=count>4?'14px sans-serif':'16px sans-serif';dra
 ctx.fillStyle='#a44e20';ctx.font='bold 18px sans-serif';drawFit(ctx,x.menuPrice||x.price||'',px+cardW/2,py+photoH+74,cardW-28,19,1);
 ctx.fillStyle='#a43d64';ctx.font='14px sans-serif';drawFit(ctx,x.instagram||'',px+cardW/2,py+cardH-10,cardW-28,16,1);
 });
-if(vs.length>6){ctx.textAlign='center';ctx.fillStyle=ink;ctx.font='18px sans-serif';ctx.fillText('ほか '+(vs.length-6)+' 店舗',W/2,1035)}
+
 ctx.fillStyle=green;ctx.fillRect(65,990,W-130,58);
 ctx.fillStyle='#fff5d6';ctx.font='bold 21px sans-serif';ctx.textAlign='center';ctx.fillText((v.contact||'入場無料')+(v.instagram?'　'+v.instagram:''),W/2,1027);
 }
