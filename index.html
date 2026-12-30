@@ -56,6 +56,11 @@ $('flyerBgPhoto').addEventListener('change',async e=>{let file=e.target.files[0]
 async function clearFlyerBg(){let v=events.find(x=>x.id===$('flyerEvent').value);if(!v)return;v.flyerBackgroundPhoto='';await persistEvents();showFlyerBg();msg('会場写真を外しました')}
 function loadFlyerTheme(){let v=events.find(x=>x.id===$('flyerEvent').value);$('flyerTheme').value=v?.flyerTheme||'bakery';showFlyerBg()}
 function loadFlyerBgImage(v){return new Promise(resolve=>{if(!v?.flyerBackgroundPhoto){resolve(null);return}let im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=v.flyerBackgroundPhoto})}
+function drawBakeryDecor(ctx,W,H){
+ function loaf(x,y,scale,flip=false){ctx.save();ctx.translate(x,y);ctx.scale(flip?-scale:scale,scale);ctx.fillStyle='#c8873f';ctx.strokeStyle='#9b5b2c';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(0,0,62,31,-.12,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.strokeStyle='#f4d39a';ctx.lineWidth=5;for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(i*25-10,-17);ctx.quadraticCurveTo(i*25,0,i*25+10,17);ctx.stroke()}ctx.restore()}
+ function croissant(x,y,scale,flip=false){ctx.save();ctx.translate(x,y);ctx.scale(flip?-scale:scale,scale);ctx.fillStyle='#d9953e';ctx.strokeStyle='#a65d28';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-58,18);ctx.quadraticCurveTo(-48,-35,-10,-26);ctx.quadraticCurveTo(0,-52,15,-27);ctx.quadraticCurveTo(50,-35,60,18);ctx.quadraticCurveTo(25,4,0,31);ctx.quadraticCurveTo(-25,4,-58,18);ctx.fill();ctx.stroke();ctx.strokeStyle='#f6d18a';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-35,9);ctx.quadraticCurveTo(-26,-12,-10,-18);ctx.moveTo(-5,15);ctx.quadraticCurveTo(4,-9,17,-18);ctx.moveTo(24,9);ctx.quadraticCurveTo(34,-5,40,-8);ctx.stroke();ctx.restore()}
+ ctx.save();ctx.globalAlpha=.96;loaf(112,315,.9);croissant(115,390,.78);loaf(W-112,315,.9,true);croissant(W-115,390,.78,true);ctx.restore();
+}
 function drawFlyerBgPhoto(ctx,im,W,H){if(!im)return;let scale=Math.max(W/im.width,H/im.height),w=im.width*scale,h=im.height*scale;ctx.save();ctx.globalAlpha=.24;ctx.drawImage(im,(W-w)/2,(H-h)/2,w,h);ctx.globalAlpha=.68;ctx.fillStyle='#fffdf1';ctx.fillRect(0,0,W,H);ctx.restore()}
 async function makeFlyer(){
 let format=$('flyerFormat')?.value||'portrait';
@@ -135,7 +140,7 @@ let cols=vs.length<=1?1:2,cardW=cols===1?900:465,cardH=450,gap=24,top=850;
 let rows=Math.max(1,Math.ceil(vs.length/cols)),footY=top+rows*(cardH+gap)+20,H=footY+270;
 c.width=W;c.height=H;
 const green='#17472e',deep='#103820',gold='#d6a52f',ink='#2c2418';
-paintMarketBackdrop(ctx,W,H,'portrait',v.flyerTheme||$('flyerTheme').value||'bakery');drawFlyerBgPhoto(ctx,bgPhoto,W,H);
+paintMarketBackdrop(ctx,W,H,'portrait',v.flyerTheme||$('flyerTheme').value||'bakery');drawFlyerBgPhoto(ctx,bgPhoto,W,H);if((v.flyerTheme||$('flyerTheme').value||'bakery')==='bakery')drawBakeryDecor(ctx,W,H);
 ctx.textAlign='center';ctx.fillStyle=green;ctx.font='bold 30px sans-serif';ctx.fillText(v.flyerTheme==='bakery'?'パン屋さんで　占い・癒し・体験':'占い・癒し・体験・お買い物',W/2,135);
 ctx.fillStyle=gold;ctx.font='38px serif';ctx.fillText('✧　❧　✧',W/2,190);
 ctx.save();ctx.shadowColor='rgba(255,255,255,.9)';ctx.shadowBlur=7;ctx.fillStyle='#c72f61';ctx.font='bold 78px sans-serif';drawFit(ctx,v.name||'まったりマルシェ',W/2,300,940,88,1);ctx.restore();
@@ -152,7 +157,7 @@ vs.forEach((x,n)=>{
  let col=n%cols,row=Math.floor(n/cols),px=(W-(cardW*cols+20*(cols-1)))/2+col*(cardW+20),py=top+row*(cardH+gap);
  ctx.fillStyle='#fffdf5';ctx.strokeStyle=gold;ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(px,py,cardW,cardH,22);ctx.fill();ctx.stroke();
  let im=loaded[n],ix=px+16,iy=py+15,iw=cardW-32,ih=170;
- if(im){ctx.save();ctx.beginPath();ctx.roundRect(ix,iy,iw,ih,14);ctx.clip();let sc=Math.max(iw/im.width,ih/im.height),dw=im.width*sc,dh=im.height*sc;ctx.drawImage(im,ix+(iw-dw)/2,iy+(ih-dh)/2,dw,dh);ctx.restore()}
+ if(im){ctx.save();ctx.beginPath();ctx.roundRect(ix,iy,iw,ih,14);ctx.clip();ctx.fillStyle='#f6f1e5';ctx.fillRect(ix,iy,iw,ih);let keepWhole=/龍導師/.test(x.name||''),sc=keepWhole?Math.min(iw/im.width,ih/im.height):Math.max(iw/im.width,ih/im.height),dw=im.width*sc,dh=im.height*sc;ctx.drawImage(im,ix+(iw-dw)/2,iy+(ih-dh)/2,dw,dh);ctx.restore()}
  else{ctx.fillStyle='#e7efd9';ctx.beginPath();ctx.roundRect(ix,iy,iw,ih,14);ctx.fill();ctx.fillStyle='#75836d';ctx.font='24px sans-serif';ctx.fillText('プロフィール写真',px+cardW/2,iy+95)}
  ctx.textAlign='center';ctx.fillStyle=deep;ctx.font='bold 30px sans-serif';drawFit(ctx,x.name||'',px+cardW/2,py+220,cardW-34,35,1);
  ctx.fillStyle='#4a4030';ctx.font='22px sans-serif';drawFit(ctx,x.category||'',px+cardW/2,py+258,cardW-34,28,1);
